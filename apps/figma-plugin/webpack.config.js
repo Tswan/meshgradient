@@ -26,6 +26,22 @@ module.exports = (env, argv) => ({
         exclude: /node_modules/,
       },
       {
+        test: /\.m?js$/,
+        include: /node_modules\/mesh-gradient/,
+        use: {
+          loader: 'ts-loader',
+          options: {
+            transpileOnly: true,
+            compilerOptions: {
+              allowJs: true,
+              target: 'es5',
+              module: 'commonjs',
+              noEmit: false,
+            }
+          }
+        },
+      },
+      {
         test: /\.css$/,
         use: ['style-loader', 'css-loader'],
       },
@@ -37,7 +53,7 @@ module.exports = (env, argv) => ({
   },
 
   resolve: {
-    extensions: ['.tsx', '.ts', '.jsx', '.js'],
+    extensions: ['.tsx', '.ts', '.jsx', '.js', '.mjs'],
   },
 
   output: {
