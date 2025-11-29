@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import MeshGradient, { NoiseType } from 'mesh-gradient';
+import chroma from 'chroma-js';
+import './App.css';
 
 interface ColorHslValue {
   h: number;
@@ -26,38 +28,55 @@ export function App() {
     { id: "color-3", color: {h:120, s:100, l:50, a:1}, x: 50, y: 50, radius: 10 },
   ]);
 
-  // Convert HSL colors to RGB format for the mesh gradient component
-  const hslToRgb = (h: number, s: number, l: number) => {
-    h /= 360;
-    s /= 100;
-    l /= 100;
-    
-    const hue2rgb = (p: number, q: number, t: number) => {
-      if (t < 0) t += 1;
-      if (t > 1) t -= 1;
-      if (t < 1/6) return p + (q - p) * 6 * t;
-      if (t < 1/2) return q;
-      if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
-      return p;
-    };
-
-    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-    const p = 2 * l - q;
-    
-    const r = Math.round(hue2rgb(p, q, h + 1/3) * 255);
-    const g = Math.round(hue2rgb(p, q, h) * 255);
-    const b = Math.round(hue2rgb(p, q, h - 1/3) * 255);
-    
-    return `rgb(${r}, ${g}, ${b})`;
-  };
+  // Dragging state for position thumbs
+  const [dragging, setDragging] = useState<number | null>(null);
+  const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
+  const canvasParentRef = useRef<HTMLDivElement>(null);
 
   // Convert colors to the format expected by mesh-gradient
   const meshGradientColors = colors.map(color => ({
-    color: hslToRgb(color.color.h, color.color.s, color.color.l),
+    color: chroma.hsl(color.color.h, color.color.s / 100, color.color.l / 100).hex(),
     x: color.x,
     y: color.y,
     radius: color.radius
   }));
+
+  // Dragging handlers for position thumbs
+  const startDragging = (index: number, event: React.MouseEvent) => {
+    event.preventDefault();
+    setDragging(index);
+    setDragStart({ x: event.clientX, y: event.clientY });
+  };
+
+  const stopDragging = () => {
+    setDragging(null);
+    setDragStart(null);
+  };
+
+  const handleGradientDrag = (event: React.MouseEvent) => {
+    if (dragging === null || dragStart === null) return;
+
+    const container = canvasParentRef.current;
+    if (!container) return;
+
+    const rect = container.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+    setColors((prevColors) =>
+      prevColors.map((color, index) =>
+        index === dragging
+          ? {
+              ...color,
+              x: Math.min(100, Math.max(0, x)),
+              y: Math.min(100, Math.max(0, y)),
+            }
+          : color
+      )
+    );
+
+    setDragStart({ x: event.clientX, y: event.clientY });
+  };
 
   const setRandomColors = () => {
     console.log('Setting random colors...');
@@ -71,30 +90,12 @@ export function App() {
   const applyGradient = () => {
     console.log('Applying gradient...');
     
-    // Convert HSL colors to RGB values for Figma
+    // Convert HSL colors to RGB values for Figma using chroma
     const rgbColors = colors.map(c => {
-      const h = c.color.h / 360;
-      const s = c.color.s / 100;
-      const l = c.color.l / 100;
-      
-      const hue2rgb = (p: number, q: number, t: number) => {
-        if (t < 0) t += 1;
-        if (t > 1) t -= 1;
-        if (t < 1/6) return p + (q - p) * 6 * t;
-        if (t < 1/2) return q;
-        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
-        return p;
-      };
-
-      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-      const p = 2 * l - q;
-      
-      const r = Math.round(hue2rgb(p, q, h + 1/3) * 255) / 255;
-      const g = Math.round(hue2rgb(p, q, h) * 255) / 255;
-      const b = Math.round(hue2rgb(p, q, h - 1/3) * 255) / 255;
+      const rgb = chroma.hsl(c.color.h, c.color.s / 100, c.color.l / 100).alpha(c.color.a).rgba();
       
       return {
-        color: { r, g, b, a: c.color.a },
+        color: { r: rgb[0] / 255, g: rgb[1] / 255, b: rgb[2] / 255, a: rgb[3] },
         x: c.x,
         y: c.y,
         radius: c.radius
@@ -127,7 +128,14 @@ export function App() {
     }}>
       <div style={{ marginBottom: '12px' }}>
         <h2 style={{ margin: '0 0 12px 0', fontSize: '14px' }}>Mesh Gradient Plugin</h2>
-        <MeshGradient
+        <div 
+          ref={canvasParentRef} 
+          className="mesh-gradient-container"
+          onMouseMove={handleGradientDrag}
+          onMouseUp={stopDragging}
+          onMouseLeave={stopDragging}
+        >
+          <MeshGradient
             baseColor={baseColor}
             noiseType={NoiseType.PERLIN}
             noise={96}
@@ -136,6 +144,21 @@ export function App() {
             animate={false}
             style={{ width: "100%", height: "200px" }}
           />
+          {colors.map((color, index) => (
+            <div
+              key={color.id}
+              className="mesh-gradient-position-thumb"
+              style={{
+                backgroundColor: chroma.hsl(color.color.h, color.color.s / 100, color.color.l / 100).alpha(color.color.a).css(),
+                left: `${color.x}%`,
+                top: `${color.y}%`,
+              }}
+              onMouseDown={(e) => {
+                startDragging(index, e);
+              }}
+            />
+          ))}
+        </div>
       </div>
 
       <div style={{ marginBottom: '12px' }}>
