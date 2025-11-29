@@ -4,7 +4,7 @@
   "description": "A Figma plugin for creating mesh gradients using WebGL",
   "main": "dist/code.js",
   "scripts": {
-    "build": "webpack --mode=production",
+    "build": "webpack --mode=production && node inline-script.js",
     "build:watch": "webpack --mode=development --watch",
     "dev": "webpack --mode=development --watch"
   },

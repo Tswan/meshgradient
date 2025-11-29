@@ -8,7 +8,15 @@ figma.showUI(__html__, {
 
 // Message handler for UI communication
 figma.ui.onmessage = (msg: any) => {
-  if (msg.type === 'create-mesh-gradient') {
+  console.log('Message received from UI:', msg);
+  
+  if (msg.type === 'ui-ready') {
+    figma.notify('UI loaded successfully!');
+    figma.ui.postMessage({
+      type: 'plugin-ready',
+      message: 'Main thread is ready'
+    });
+  } else if (msg.type === 'create-mesh-gradient') {
     createMeshGradient(msg.gradientData);
   } else if (msg.type === 'get-selection') {
     // Send current selection info to UI

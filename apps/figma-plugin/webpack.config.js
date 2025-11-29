@@ -51,6 +51,8 @@ module.exports = (env, argv) => ({
       template: './src/ui.html',
       filename: 'ui.html',
       chunks: ['ui'],
+      inject: 'body', // Inject script at end of body
+      scriptLoading: 'blocking', // Use blocking scripts for immediate execution
     }),
   ],
 })
