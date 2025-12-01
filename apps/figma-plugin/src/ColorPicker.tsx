@@ -29,12 +29,11 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color, onChange, onClose }) =
 
   return (
     <div style={{
-      position: 'absolute',
       background: 'var(--figma-color-bg-secondary)',
       border: '1px solid var(--figma-color-border)',
       borderRadius: '6px',
       padding: '12px',
-      zIndex: 1000,
+      marginTop: '8px',
       minWidth: '200px'
     }}>
       <div style={{ marginBottom: '8px' }}>
