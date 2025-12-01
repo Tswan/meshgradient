@@ -1,7 +1,7 @@
 // This file handles the main plugin logic and communicates with Figma's API
 
 figma.showUI(__html__, { 
-  width: 300, 
+  width: 250, 
   height: 600,
   themeColors: true 
 });

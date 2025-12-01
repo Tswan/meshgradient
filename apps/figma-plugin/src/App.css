@@ -21,3 +21,123 @@
 .mesh-gradient-position-thumb:hover {
   box-shadow: white 0px 0px 0px 3px inset, rgba(0, 0, 0, 0.2) 0px 0px 0px 4px inset, rgba(0, 0, 0, 0.2) 0px 0px 0px 1px;
 }
+
+/* Color Input Styles */
+.color-input-container {
+  margin-bottom: 8px;
+}
+
+.color-input-container.underline {
+  border-bottom: 1px solid var(--figma-color-border);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.color-input {
+  display: flex;
+  align-items: center;
+  background: var(--figma-color-bg-secondary);
+  border: 1px solid var(--figma-color-border);
+  border-radius: 4px;
+  padding: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.color-input:hover {
+  background: var(--figma-color-bg-tertiary);
+}
+
+.color-input-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  cursor: pointer;
+}
+
+.color-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1px solid var(--figma-color-border);
+  flex-shrink: 0;
+}
+
+.color-input-close {
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  margin-left: auto;
+  color: var(--figma-color-text-secondary);
+}
+
+.color-input-close:hover {
+  background: var(--figma-color-bg-hover);
+  color: var(--figma-color-text);
+}
+
+.color-input-handle {
+  padding: 4px;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  margin-left: auto;
+  color: var(--figma-color-text-secondary);
+}
+
+.color-input-handle:hover {
+  background: var(--figma-color-bg-hover);
+  color: var(--figma-color-text);
+}
+
+.color-input-handle:active {
+  cursor: grabbing;
+}
+
+/* Context Menu Styles */
+.context-menu {
+  position: fixed;
+  background: var(--figma-color-bg);
+  border: 1px solid var(--figma-color-border);
+  border-radius: 4px;
+  padding: 4px;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  min-width: 120px;
+}
+
+.context-menu-button {
+  background: transparent;
+  border: none;
+  padding: 6px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 2px;
+  color: var(--figma-color-text);
+  transition: background-color 0.15s ease;
+}
+
+.context-menu-button:hover {
+  background: var(--figma-color-bg-hover);
+}
+
+/* Scroll Container */
+.scroll-container {
+  overflow-y: auto;
+  max-height: 300px;
+}
+
+/* Main container */
+main {
+  height: 100vh;
+  overflow: hidden;
+}

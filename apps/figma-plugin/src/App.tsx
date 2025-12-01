@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import MeshGradient, { NoiseType } from 'mesh-gradient';
 import chroma from 'chroma-js';
+import { DragDropContext, Droppable, Draggable, DropResult, DroppableProvided, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd';
+import ColorPicker from './ColorPicker';
+import { generateAnalogousColors, generateAnalogousColor, getRandomInt } from './utils';
 import './App.css';
 
 interface ColorHslValue {
@@ -19,9 +22,6 @@ interface Color {
 }
 
 export function App() {
-  console.log('App component rendering...');
-  
-  const [baseColor, setBaseColor] = useState('rgb(255, 255, 255)');
   const [colors, setColors] = useState<Color[]>([
     { id: "color-1", color: {h:0, s:100, l:50, a:1}, x: 0, y: 0, radius: 10 },
     { id: "color-2", color: {h:240, s:100, l:50, a:1}, x: 80, y: 20, radius: 10 },
@@ -32,6 +32,23 @@ export function App() {
   const [dragging, setDragging] = useState<number | null>(null);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const canvasParentRef = useRef<HTMLDivElement>(null);
+
+  // Color management state
+  const [contextMenu, setContextMenu] = useState<{
+    visible: boolean;
+    x: number;
+    y: number;
+    colorId: string | null;
+  }>({
+    visible: false,
+    x: 0,
+    y: 0,
+    colorId: null,
+  });
+
+  const [dragKey, setDragKey] = useState(0); // State to force re-render
+  const [selectedColorIndex, setSelectedColorIndex] = useState<string | null>(null);
+  const [baseColor, setBaseColor] = useState<ColorHslValue>({h:220, s:100, l:50, a:1});
 
   // Convert colors to the format expected by mesh-gradient
   const meshGradientColors = colors.map(color => ({
@@ -80,12 +97,153 @@ export function App() {
 
   const setRandomColors = () => {
     console.log('Setting random colors...');
-    const newColors = colors.map(color => ({
-      ...color,
-      color: { ...color.color, h: Math.random() * 360 }
-    }));
-    setColors(newColors);
+    const randomBaseColor = { h:Math.floor(Math.random() * 360), s: 80, l: 50, a: 1 }; // Generate random vibrant base color
+    const relatedColors = generateAnalogousColors(randomBaseColor, getRandomInt(3, 10)); // Generate 3-10 analogous colors
+    const relatedColorsWithIds = relatedColors.map((c,i) => {
+        return {
+            id: `color-${Date.now()}-${i}`,
+            color: { h: c.color.h, s: c.color.s, l: c.color.l, a: c.color.a },
+            x: c.x,
+            y: c.y,
+            radius: c.radius
+        }
+    });
+    setBaseColor(randomBaseColor);
+    setColors(relatedColorsWithIds);
   };
+
+  // Add color function
+  const addColor = () => {
+    const newColor = generateAnalogousColor({h:220, s:100, l:50, a:1}); // Base color can be customized
+    setColors((prevColors) => [
+      ...prevColors,
+      {
+        id: `color-${Date.now()}`, // Generate a unique ID using timestamp
+        color: newColor.color,
+        x: newColor.x,
+        y: newColor.y,
+        radius: newColor.radius,
+      },
+    ]);
+  };
+
+  // Function to handle drag end
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+
+    const reorderedColors = [...colors];
+    const [movedItem] = reorderedColors.splice(result.source.index, 1);
+    reorderedColors.splice(result.destination.index, 0, movedItem);
+    setColors(reorderedColors);
+  };
+
+  const handleCloseColorPicker = () => {
+    setSelectedColorIndex(null);
+    setDragKey((prevKey) => prevKey + 1); // Update key to force re-render
+  };
+
+  // Handle right-click (context menu)
+  const handleRightClick = (
+    event: React.MouseEvent<HTMLDivElement>,
+    colorId: string
+  ) => {
+    event.preventDefault();
+    setContextMenu({
+      visible: true,
+      x: event.clientX,
+      y: event.clientY,
+      colorId,
+    });
+  };
+
+  // Handle color duplication
+  const duplicateColor = () => {
+    setColors((prevColors) => {
+      const colorToDuplicate = prevColors.find((color) => color.id === contextMenu.colorId);
+
+      if (!colorToDuplicate) return prevColors; // Prevent errors if the color isn't found
+
+      return [
+        ...prevColors,
+        {
+          ...colorToDuplicate, // Copy all properties
+          id: `color-${Date.now()}`, // Generate a new unique ID
+        },
+      ];
+    });
+
+    setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
+  };
+
+  // Handle color removal
+  const removeColor = () => {
+    if (contextMenu.colorId) {
+      setColors(colors.filter((color) => color.id !== contextMenu.colorId));
+    }
+    setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
+  };
+
+  // Handle all color removal
+  const removeAllColors = () => {
+    setColors([]);
+    setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
+  };
+
+  // Close context menu on outside click
+  const closeContextMenu = () => {
+    setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
+  };
+
+  const handleColorChange = (index: string, newColor: ColorHslValue) => {
+    if(index === 'base-color') {
+      setBaseColor({h:newColor.h, s:newColor.s, l:newColor.l, a:newColor.a});
+      return;
+    }
+
+    setColors((prevColors) =>
+      prevColors.map((color) =>
+        color.id === index ? { ...color, color: {h:newColor.h, s:newColor.s, l:newColor.l, a:newColor.a} } : color
+      )
+    );
+  };
+
+  const handleColorEditing = (colorId: string) => {
+    setSelectedColorIndex(colorId);
+  };
+
+  // Icon components
+  const closeIcon = (
+    <div title="Close" className="color-input-close" onClick={handleCloseColorPicker}>
+      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">
+        <path fill="transparent" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 2 2 8m0-6 6 6"></path>
+      </svg>
+    </div>
+  );
+
+  const renderCloseIcon = (colorId: string) => {
+    return selectedColorIndex === colorId ? closeIcon : null;
+  };
+
+  const renderColorTabHandle = (colorId: string) => {
+    const handleIcon = (
+      <div title="Drag to reorder or remove" className="color-input-handle">
+        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="12">
+          <g transform="translate(1 1)">
+            <path d="M 1 0 C 1.552 0 2 0.448 2 1 C 2 1.552 1.552 2 1 2 C 0.448 2 0 1.552 0 1 C 0 0.448 0.448 0 1 0 Z" fill="currentColor"></path>
+            <path d="M 5 0 C 5.552 0 6 0.448 6 1 C 6 1.552 5.552 2 5 2 C 4.448 2 4 1.552 4 1 C 4 0.448 4.448 0 5 0 Z" fill="currentColor"></path>
+            <path d="M 1 4 C 1.552 4 2 4.448 2 5 C 2 5.552 1.552 6 1 6 C 0.448 6 0 5.552 0 5 C 0 4.448 0.448 4 1 4 Z" fill="currentColor"></path>
+            <path d="M 5 4 C 5.552 4 6 4.448 6 5 C 6 5.552 5.552 6 5 6 C 4.448 6 4 5.552 4 5 C 4 4.448 4.448 4 5 4 Z" fill="currentColor"></path>
+            <path d="M 1 8 C 1.552 8 2 8.448 2 9 C 2 9.552 1.552 10 1 10 C 0.448 10 0 9.552 0 9 C 0 8.448 0.448 8 1 8 Z" fill="currentColor"></path>
+            <path d="M 5 8 C 5.552 8 6 8.448 6 9 C 6 9.552 5.552 10 5 10 C 4.448 10 4 9.552 4 9 C 4 8.448 4.448 8 5 8 Z" fill="currentColor"></path>
+          </g>
+        </svg>
+      </div>
+    )
+
+    return selectedColorIndex === colorId ? closeIcon : handleIcon;
+  };
+
+  const selectedColor = colors.find((color) => color.id === selectedColorIndex);
 
   const applyGradient = () => {
     console.log('Applying gradient...');
@@ -116,116 +274,304 @@ export function App() {
     }, '*');
   };
 
-  console.log('App component about to return JSX');
-
   return (
-    <div style={{ 
-      padding: '12px', 
-      background: 'var(--figma-color-bg)', 
-      color: 'var(--figma-color-text)',
-      height: '100vh',
-      overflow: 'auto'
-    }}>
-      <div style={{ marginBottom: '12px' }}>
-        <h2 style={{ margin: '0 0 12px 0', fontSize: '14px' }}>Mesh Gradient Plugin</h2>
-        <div 
-          ref={canvasParentRef} 
-          className="mesh-gradient-container"
-          onMouseMove={handleGradientDrag}
-          onMouseUp={stopDragging}
-          onMouseLeave={stopDragging}
-        >
-          <MeshGradient
-            baseColor={baseColor}
-            noiseType={NoiseType.PERLIN}
-            noise={96}
-            noiseIntensity={2}
-            colors={meshGradientColors}
-            animate={false}
-            style={{ width: "100%", height: "200px" }}
-          />
-          {colors.map((color, index) => (
-            <div
-              key={color.id}
-              className="mesh-gradient-position-thumb"
-              style={{
-                backgroundColor: chroma.hsl(color.color.h, color.color.s / 100, color.color.l / 100).alpha(color.color.a).css(),
-                left: `${color.x}%`,
-                top: `${color.y}%`,
-              }}
-              onMouseDown={(e) => {
-                startDragging(index, e);
-              }}
+    <main onClick={closeContextMenu}>
+      <div style={{ 
+        padding: '12px', 
+        background: 'var(--figma-color-bg)', 
+        color: 'var(--figma-color-text)',
+        height: '100vh',
+        overflow: 'auto'
+      }}>
+        <div style={{ marginBottom: '12px' }}>
+          <h2 style={{ margin: '0 0 12px 0', fontSize: '14px' }}>Mesh Gradient Plugin</h2>
+          <div 
+            ref={canvasParentRef} 
+            className="mesh-gradient-container"
+            onMouseMove={handleGradientDrag}
+            onMouseUp={stopDragging}
+            onMouseLeave={stopDragging}
+          >
+            <MeshGradient
+              baseColor={chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).hex()}
+              noiseType={NoiseType.PERLIN}
+              noise={96}
+              noiseIntensity={2}
+              colors={meshGradientColors}
+              animate={false}
+              style={{ width: "100%", height: "200px" }}
             />
-          ))}
+            {colors.map((color, index) => (
+              <div
+                key={color.id}
+                className="mesh-gradient-position-thumb"
+                style={{
+                  backgroundColor: chroma.hsl(color.color.h, color.color.s / 100, color.color.l / 100).alpha(color.color.a).css(),
+                  left: `${color.x}%`,
+                  top: `${color.y}%`,
+                }}
+                onMouseDown={(e) => {
+                  startDragging(index, e);
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="scroll-container" style={{ maxHeight: '300px', overflowY: 'auto' }}>
+          <div className="color-input-container underline" style={{ marginBottom: '12px' }}>
+            <div style={{
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: "16px",
+            }}>
+              <p style={{textWrap:"nowrap", fontSize: '11px', margin: 0}}>Base Color</p>
+              <div
+                className="color-input"
+                onClick={() => {
+                  if(selectedColorIndex === 'base-color') handleCloseColorPicker();
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  background: 'var(--figma-color-bg-secondary)',
+                  border: '1px solid var(--figma-color-border)',
+                  borderRadius: '4px',
+                  padding: '6px',
+                  cursor: 'pointer',
+                  flex: 1
+                }}
+              >
+                <div 
+                  className="color-input-label" 
+                  onClick={() => {handleColorEditing('base-color')}}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}
+                >
+                  <div 
+                    className="color-swatch" 
+                    style={{ 
+                      backgroundColor: chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).css(),
+                      width: '20px',
+                      height: '20px',
+                      borderRadius: '3px',
+                      border: '1px solid var(--figma-color-border)'
+                    }}
+                  />
+                  <p style={{width:"64%", margin: 0, fontSize: '10px'}}>{chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).hex().toUpperCase()}</p>
+                  {renderCloseIcon('base-color')}
+                </div>
+              </div>
+            </div>
+            {selectedColorIndex === 'base-color' && (
+              <ColorPicker
+                color={baseColor}
+                onChange={(newColor) => handleColorChange(selectedColorIndex, {h:newColor.h,s:newColor.s,l:newColor.l,a:newColor.a})}
+                onClose={handleCloseColorPicker}
+              />
+            )}
+          </div>
+          
+          <h3 style={{ fontSize: '12px', margin: '0 0 8px 0' }}>Colors</h3>
+          <DragDropContext onBeforeDragStart={handleCloseColorPicker} onDragEnd={handleDragEnd}>
+            <Droppable droppableId="colorList">
+              {(provided: DroppableProvided) => (
+                <div
+                  {...provided.droppableProps}
+                  ref={provided.innerRef}
+                  style={{ width: "100%" }}
+                >
+                  {colors.map((color, index) => (
+                    <Draggable key={`${color.id}-${dragKey}`} draggableId={color.id} index={index}>
+                      {(provided: DraggableProvided, snapshot: DraggableStateSnapshot) => (
+                        <div 
+                          {...provided.draggableProps}
+                          ref={provided.innerRef}
+                          className="color-input-container"
+                          style={{
+                            display: "flex", 
+                            flexDirection: "column",
+                            marginBottom: '6px',
+                            ...provided.draggableProps.style, // Add styles for dragging
+                          }}
+                        >
+                          <div
+                            {...provided.dragHandleProps}
+                            className="color-input"
+                            onClick={() => {
+                              if(selectedColorIndex === color.id) handleCloseColorPicker();
+                            }}
+                            onContextMenu={(event) =>
+                              handleRightClick(event, color.id)
+                            }
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              background: 'var(--figma-color-bg-secondary)',
+                              border: '1px solid var(--figma-color-border)',
+                              borderRadius: '4px',
+                              padding: '6px',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            <div 
+                              className="color-input-label" 
+                              onClick={() => {handleColorEditing(color.id)}}
+                              style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}
+                            >
+                              <div 
+                                className="color-swatch" 
+                                style={{ 
+                                  backgroundColor: chroma.hsl(color.color.h, color.color.s / 100, color.color.l / 100).alpha(color.color.a).css(),
+                                  width: '20px',
+                                  height: '20px',
+                                  borderRadius: '3px',
+                                  border: '1px solid var(--figma-color-border)'
+                                }}
+                              />
+                              <p style={{ margin: 0, fontSize: '10px' }}>{color.x.toFixed(0)}, {color.y.toFixed(0)}</p>
+                            </div>
+                            {renderColorTabHandle(color.id)}
+                          </div>
+                          {selectedColorIndex === color.id && (
+                            <ColorPicker
+                              color={selectedColor?.color || {h:0,s:100,l:50,a:1}}
+                              onChange={(newColor) => handleColorChange(selectedColorIndex, {h:newColor.h,s:newColor.s,l:newColor.l,a:newColor.a})}
+                              onClose={handleCloseColorPicker}
+                            />
+                          )}
+                        </div>
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
+                </div>
+              )}
+            </Droppable>
+          </DragDropContext>
+          
+          {/* Context menu */}
+          {contextMenu.visible && (
+            <div 
+              className="context-menu" 
+              style={{ 
+                position: 'fixed',
+                top: `${contextMenu.y}px`, 
+                left: `${contextMenu.x}px`,
+                background: 'var(--figma-color-bg)',
+                border: '1px solid var(--figma-color-border)',
+                borderRadius: '4px',
+                padding: '4px',
+                zIndex: 1000,
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+              }}
+            >
+              <button 
+                onClick={duplicateColor} 
+                className="context-menu-button"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: '6px 12px',
+                  fontSize: '11px',
+                  cursor: 'pointer',
+                  display: 'block',
+                  width: '100%',
+                  textAlign: 'left',
+                  borderRadius: '2px'
+                }}
+              >
+                Duplicate
+              </button>
+              <button 
+                onClick={removeColor} 
+                className="context-menu-button"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: '6px 12px',
+                  fontSize: '11px',
+                  cursor: 'pointer',
+                  display: 'block',
+                  width: '100%',
+                  textAlign: 'left',
+                  borderRadius: '2px'
+                }}
+              >
+                Remove
+              </button>
+              <button 
+                onClick={removeAllColors} 
+                className="context-menu-button"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: '6px 12px',
+                  fontSize: '11px',
+                  cursor: 'pointer',
+                  display: 'block',
+                  width: '100%',
+                  textAlign: 'left',
+                  borderRadius: '2px'
+                }}
+              >
+                Remove All
+              </button>
+            </div>
+          )}
+          
+          <button 
+            onClick={addColor}
+            style={{
+              background: 'var(--figma-color-bg-secondary)',
+              color: 'var(--figma-color-text)',
+              border: '1px solid var(--figma-color-border)',
+              borderRadius: '4px',
+              padding: '8px 12px',
+              fontSize: '11px',
+              cursor: 'pointer',
+              width: '100%',
+              marginTop: '8px'
+            }}
+          >
+            Add Color
+          </button>
+        </div>
+
+        <div style={{ marginTop: '12px' }}>
+          <button 
+            onClick={setRandomColors}
+            style={{
+              background: 'var(--figma-color-bg-secondary)',
+              color: 'var(--figma-color-text)',
+              border: '1px solid var(--figma-color-border)',
+              borderRadius: '4px',
+              padding: '6px 12px',
+              fontSize: '11px',
+              cursor: 'pointer',
+              marginRight: '8px',
+              width: '48%'
+            }}
+          >
+            Randomize
+          </button>
+          <button 
+            onClick={applyGradient}
+            style={{
+              background: 'var(--figma-color-bg-brand)',
+              color: 'var(--figma-color-text-onbrand)',
+              border: 'none',
+              borderRadius: '4px',
+              padding: '6px 12px',
+              fontSize: '11px',
+              cursor: 'pointer',
+              width: '48%'
+            }}
+          >
+            Apply
+          </button>
         </div>
       </div>
-
-      <div style={{ marginBottom: '12px' }}>
-        <button 
-          onClick={setRandomColors}
-          style={{
-            background: 'var(--figma-color-bg-secondary)',
-            color: 'var(--figma-color-text)',
-            border: '1px solid var(--figma-color-border)',
-            borderRadius: '4px',
-            padding: '6px 12px',
-            fontSize: '11px',
-            cursor: 'pointer',
-            marginRight: '8px',
-            width: '48%'
-          }}
-        >
-          Randomize
-        </button>
-        <button 
-          onClick={applyGradient}
-          style={{
-            background: 'var(--figma-color-bg-brand)',
-            color: 'var(--figma-color-text-onbrand)',
-            border: 'none',
-            borderRadius: '4px',
-            padding: '6px 12px',
-            fontSize: '11px',
-            cursor: 'pointer',
-            width: '48%'
-          }}
-        >
-          Apply
-        </button>
-      </div>
-
-      <div style={{ fontSize: '11px', marginBottom: '8px', fontWeight: 500 }}>
-        Colors ({colors.length})
-      </div>
-
-      <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
-        {colors.map((color, index) => (
-          <div key={color.id} style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            marginBottom: '6px',
-            padding: '6px',
-            background: 'var(--figma-color-bg-secondary)',
-            borderRadius: '4px'
-          }}>
-            <div
-              style={{
-                width: '20px',
-                height: '20px',
-                borderRadius: '3px',
-                background: `hsl(${color.color.h}, ${color.color.s}%, ${color.color.l}%)`,
-                border: '1px solid var(--figma-color-border)',
-                cursor: 'pointer',
-                marginRight: '8px'
-              }}
-            />
-            <div style={{ flex: 1, fontSize: '10px' }}>
-              x: {Math.round(color.x)}, y: {Math.round(color.y)}, r: {Math.round(color.radius)}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    </main>
   );
 }
