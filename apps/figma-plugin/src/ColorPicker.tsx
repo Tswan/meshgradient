@@ -408,7 +408,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                     ref={alphaThumbRef}
                     style={{
                         left: `${alphaThumbPosition}px`, // Adjust for thumb width
-                        // left: `${alphaThumbPositionRef.current - 5}px`, // Adjust for thumb width
                     }}
                     onMouseDown={(e) => handleMouseDownOnSlider(e, "alpha")}
                 />

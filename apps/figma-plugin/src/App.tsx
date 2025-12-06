@@ -245,33 +245,133 @@ export function App() {
 
   const selectedColor = colors.find((color) => color.id === selectedColorIndex);
 
-  const applyGradient = () => {
+  const applyGradient = async () => {
     console.log('Applying gradient...');
     
-    // Convert HSL colors to RGB values for Figma using chroma
-    const rgbColors = colors.map(c => {
-      const rgb = chroma.hsl(c.color.h, c.color.s / 100, c.color.l / 100).alpha(c.color.a).rgba();
+    try {
+      // Create a temporary canvas to render the mesh gradient
+      const canvas = document.createElement('canvas');
+      const size = 512; // High resolution for better quality
+      canvas.width = size;
+      canvas.height = size;
       
-      return {
-        color: { r: rgb[0] / 255, g: rgb[1] / 255, b: rgb[2] / 255, a: rgb[3] },
-        x: c.x,
-        y: c.y,
-        radius: c.radius
-      };
-    });
-
-    parent.postMessage({
-      pluginMessage: {
-        type: 'create-mesh-gradient',
-        gradientData: {
-          baseColor: { r: 1, g: 1, b: 1, a: 1 },
-          colors: rgbColors,
-          imageData: new Uint8Array(),
-          width: 256,
-          height: 256
+      // Create a temporary container for the MeshGradient component
+      const tempContainer = document.createElement('div');
+      tempContainer.style.width = `${size}px`;
+      tempContainer.style.height = `${size}px`;
+      tempContainer.style.position = 'absolute';
+      tempContainer.style.left = '-9999px';
+      tempContainer.style.top = '-9999px';
+      document.body.appendChild(tempContainer);
+      
+      // Create the MeshGradient component programmatically
+      const { createRoot } = await import('react-dom/client');
+      const React = await import('react');
+      const meshGradientModule = await import('mesh-gradient');
+      const chroma = await import('chroma-js');
+      
+      const MeshGradientComponent = meshGradientModule.default || meshGradientModule;
+      const NoiseTypeEnum = meshGradientModule.NoiseType;
+      
+      const root = createRoot(tempContainer);
+      
+      // Render the gradient
+      await new Promise<void>((resolve) => {
+        root.render(
+          React.createElement(MeshGradientComponent as any, {
+            baseColor: chroma.default.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).hex(),
+            noiseType: NoiseTypeEnum.PERLIN,
+            noise: 96,
+            noiseIntensity: 2,
+            colors: meshGradientColors,
+            animate: false,
+            style: { width: "100%", height: "100%" }
+          })
+        );
+        
+        // Wait for render
+        setTimeout(() => resolve(), 100);
+      });
+      
+      // Convert the rendered gradient to canvas
+      const meshGradientElement = tempContainer.querySelector('canvas') || tempContainer.querySelector('svg');
+      
+      if (meshGradientElement) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          if (meshGradientElement instanceof HTMLCanvasElement) {
+            // If it's already a canvas, draw it directly
+            ctx.drawImage(meshGradientElement, 0, 0, size, size);
+          } else {
+            // If it's SVG or other element, use html2canvas-like approach
+            const svgData = new XMLSerializer().serializeToString(meshGradientElement);
+            const img = new Image();
+            img.onload = () => {
+              ctx.drawImage(img, 0, 0, size, size);
+            };
+            img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+            await new Promise(resolve => img.onload = resolve);
+          }
         }
       }
-    }, '*');
+      
+      // Convert canvas to blob and then to Uint8Array
+      const blob = await new Promise<Blob>((resolve) => {
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+        }, 'image/png');
+      });
+      
+      const arrayBuffer = await blob!.arrayBuffer();
+      const imageData = new Uint8Array(arrayBuffer);
+      
+      // Clean up
+      root.unmount();
+      document.body.removeChild(tempContainer);
+      
+      // Send to Figma
+      parent.postMessage({
+        pluginMessage: {
+          type: 'create-mesh-gradient',
+          gradientData: {
+            baseColor: { r: 0, g: 0, b: 0, a: 1 }, // Not used since we have imageData
+            colors: [], // Not used since we have imageData
+            imageData: imageData,
+            width: size,
+            height: size
+          }
+        }
+      }, '*');
+      
+    } catch (error) {
+      console.error('Error capturing gradient:', error);
+      // Fallback to the old method
+      const rgbColors = colors.map(c => {
+        const rgb = chroma.hsl(c.color.h, c.color.s / 100, c.color.l / 100).alpha(c.color.a).rgba();
+        
+        return {
+          color: { r: rgb[0] / 255, g: rgb[1] / 255, b: rgb[2] / 255, a: rgb[3] },
+          x: c.x,
+          y: c.y,
+          radius: c.radius
+        };
+      });
+
+      const baseRgb = chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).rgba();
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'create-mesh-gradient',
+          gradientData: {
+            baseColor: { r: baseRgb[0] / 255, g: baseRgb[1] / 255, b: baseRgb[2] / 255, a: baseRgb[3] },
+            colors: rgbColors,
+            imageData: new Uint8Array(),
+            width: 256,
+            height: 256
+          }
+        }
+      }, '*');
+    }
   };
 
   return (
