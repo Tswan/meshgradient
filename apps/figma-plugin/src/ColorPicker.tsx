@@ -513,6 +513,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                 <select
                     value={format}
                     onChange={(e) => setFormat(e.target.value)}
+                    className="framer-color-space-input"
                     style={{ minWidth: "62px", maxWidth: "62px", flex: 1, borderRadius: "8px" }}
                 >
                     <option value="HEX">HEX</option>
@@ -520,26 +521,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                     <option value="HSL">HSL</option>
                 </select>
             </div>
-
-            {/* Done Button */}
-            <div style={{ marginTop: "8px" }}>
-                <button 
-                    onClick={onClose}
-                    style={{
-                        width: "100%",
-                        padding: "8px",
-                        backgroundColor: "#007AFF",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "8px",
-                        fontSize: "14px",
-                        cursor: "pointer"
-                    }}
-                >
-                    Done
-                </button>
-            </div>
-
         </div>
     </div>
   );

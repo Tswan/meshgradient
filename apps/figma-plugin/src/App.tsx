@@ -292,15 +292,18 @@ export function App() {
             onMouseUp={stopDragging}
             onMouseLeave={stopDragging}
           >
-            <MeshGradient
-              baseColor={chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).hex()}
-              noiseType={NoiseType.PERLIN}
-              noise={96}
-              noiseIntensity={2}
-              colors={meshGradientColors}
-              animate={false}
-              style={{ width: "100%", height: "200px" }}
-            />
+            <div style={{ borderRadius: '8px' }}>
+                <MeshGradient
+                baseColor={chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).hex()}
+                noiseType={NoiseType.PERLIN}
+                noise={96}
+                noiseIntensity={2}
+                colors={meshGradientColors}
+                animate={false}
+                style={{ width: "100%", height: "200px" }}
+                />
+
+            </div>
             {colors.map((color, index) => (
               <div
                 key={color.id}

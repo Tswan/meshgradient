@@ -1,3 +1,18 @@
+:root {
+    --framer-color-tint: #0099ff;
+    --framer-color-tint-dimmed: rgba(0, 153, 255, 0.1);
+    --framer-color-tint-dark: #0088ff;
+    --framer-color-bg: #ffffff;
+    --framer-color-bg-secondary: #eeeeee;
+    --framer-color-bg-tertiary: #f3f3f3;
+    --framer-color-divider: #eeeeee;
+    --framer-color-text: #333333;
+    --framer-color-text-reversed: #ffffff;
+    --framer-color-text-secondary: #666666;
+    --framer-color-text-tertiary: #999999;
+    --framer-color-tint-extra-dark: #0077FF;
+}
+
 /* Mesh Gradient Container Styles */
 .mesh-gradient-container {
   position: relative;
@@ -100,6 +115,109 @@
   cursor: grabbing;
 }
 
+/* Framer Input Styles */
+.framer-split-input-container {
+    display: flex;
+    border-radius: 9px;
+    gap: 1px;
+    letter-spacing: -.5px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+input.percent {
+    width: 44px;
+}
+
+input.framer-input {
+    width: 100%;
+    padding: 0 6px 1px;
+    white-space: nowrap;
+    text-overflow: clip;
+}
+
+input:focus, select:focus {
+    box-shadow: inset 0 0 0 1px var(--framer-color-tint);
+}
+
+input[type=tel], input[type=text], input[type=email], input[type=number], input[type=password], input[type=color] {
+    white-space: nowrap;
+    padding: 0 10px;
+    font-size: 12px;
+    color: var(--framer-color-text);
+}
+
+.framer-right-split-input {
+    border-radius: 0 8px 8px 0;
+}
+
+input.framer-input {
+    width: 100%;
+    padding: 0 6px 1px;
+    white-space: nowrap;
+    text-overflow: clip;
+}
+
+input.framer-center-split-input {
+    border-radius: 0;
+    width: 30px;
+}
+
+.framer-left-split-input {
+    border-radius: 8px 0px 0px 8px;
+}
+
+.framer-right-split-input {
+    border-radius: 0px 8px 8px 0px;
+}
+
+input.percent { 
+    width: 44px;
+}
+
+input.percent::after {
+    content: '%';
+}
+
+.hue-slider {
+    position: relative; 
+    width: 100%; 
+    height: 8px; 
+    overflow: visible; 
+    border-radius: 6px;
+    background-image: linear-gradient(to right, rgb(255, 0, 0) 0%, rgb(255, 255, 0) 17%, rgb(0, 255, 0) 33%, rgb(0, 255, 255) 50%, rgb(0, 0, 255) 67%, rgb(255, 0, 255) 83%, rgb(255, 0, 0) 100%);
+}
+
+.opacity-slider {
+    position: relative; 
+    width: 100%; 
+    height: 8px;
+    overflow: visible;
+    border-radius: 6px;
+    background-repeat: no-repeat;
+}
+
+.slider .thumb {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    top: 50%;
+    transform: translateX(-50%) translateY(-50%);
+    border-radius: 50%;
+    box-shadow: white 0px 0px 0px 3px inset, rgba(0, 0, 0, 0.1) 0px 0px 0px 4px inset, rgba(0, 0, 0, 0.1) 0px 0px 0px 1px;
+    cursor: pointer;
+}
+
+.color-ramp-position-thumb {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    transform: translateX(-50%) translateY(-50%);
+    border-radius: 50%;
+    box-shadow: white 0px 0px 0px 3px inset, rgba(0, 0, 0, 0.1) 0px 0px 0px 4px inset, rgba(0, 0, 0, 0.1) 0px 0px 0px 1px;
+    cursor: pointer;
+}
+
 /* Context Menu Styles */
 .context-menu {
   position: fixed;
@@ -140,4 +258,37 @@
 main {
   height: 100vh;
   overflow: hidden;
+}
+.framer-color-space-input {
+    white-space: nowrap;
+    text-overflow: clip;
+}
+
+input, button, textarea, select {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+    height: 30px;
+    width: 134px;
+    color: var(--framer-color-text);
+    font-size: 12px;
+    font-family: var(--framer-font-family);
+    caret-color: var(--framer-color-text);
+    background: var(--framer-color-bg-tertiary);
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 0 10px;
+    outline: none;
+    border: none;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;  
+}
+
+/* Remove arrows in Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
 }
