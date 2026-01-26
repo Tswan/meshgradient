@@ -16,6 +16,16 @@ import fragmentShaderSource from './shaders/fragmentShader.glsl';
 
 import { DragDropContext, Droppable, Draggable, DropResult, DroppableProvided, DraggableProvided, DraggableStateSnapshot } from "@hello-pangea/dnd";
 
+// Import Mixpanel SDK
+import mixpanel from "mixpanel-browser";
+
+// Create an instance of the Mixpanel object
+mixpanel.init('fb7146dc74efa5efb23ee1251ffcee12', {
+    debug: false,
+    autocapture: true,
+    record_sessions_percent: 100,
+});
+
 framer.showUI({
     position: "top right",
     width: 260,
@@ -118,11 +128,11 @@ export function App() {
             y: c.y,
             radius: c.radius
         }));
-    
+
         const instance = await framer.addComponentInstance({
             url: "https://framer.com/m/MeshGradient-l2Dz.js",
             attributes: {
-                width: "300px", 
+                width: "300px",
                 height: "300px",
                 controls: {
                     colors: colorsWithoutId, // Use the filtered colors array
@@ -130,6 +140,11 @@ export function App() {
                     noise: noise,
                 }
             }
+        });
+
+        // Track gradient addition
+        mixpanel.track('Gradient Added', {
+            colorCount: colors.length,
         });
     };
 
@@ -181,6 +196,11 @@ export function App() {
         });
         setBaseColor(randomBaseColor);
         setColors(relatedColorsWithIds);
+
+        // Track randomize action
+        mixpanel.track('Gradient Randomized', {
+            colorCount: relatedColorsWithIds.length,
+        });
     }
 
     const startDragging = (index: number, event: React.MouseEvent) => {
@@ -316,6 +336,9 @@ export function App() {
             radius: newColor.radius,
           },
         ]);
+
+        // Track color addition
+        mixpanel.track('Color Added');
     };
 
     // Function to handle drag end
@@ -351,9 +374,9 @@ export function App() {
     const duplicateColor = () => {
         setColors((prevColors) => {
             const colorToDuplicate = prevColors.find((color) => color.id === contextMenu.colorId);
-    
+
             if (!colorToDuplicate) return prevColors; // Prevent errors if the color isn't found
-    
+
             return [
                 ...prevColors,
                 {
@@ -362,8 +385,11 @@ export function App() {
                 },
             ];
         });
-    
+
         setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
+
+        // Track color duplication
+        mixpanel.track('Color Duplicated');
     };
     
 
@@ -373,12 +399,18 @@ export function App() {
         setColors(colors.filter((color) => color.id !== contextMenu.colorId));
         }
         setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
+
+        // Track color removal
+        mixpanel.track('Color Removed');
     };
 
     // Handle all color removal
     const removeAllColors = () => {
         setColors([]);
         setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
+
+        // Track remove all colors action
+        mixpanel.track('All Colors Removed');
     }
 
     // Close context menu on outside click
@@ -403,6 +435,11 @@ export function App() {
         colorId: string
     ) => {
         setSelectedColorIndex(colorId);
+
+        // Track color picker opened
+        mixpanel.track('Color Picker Opened', {
+            colorType: colorId === 'base-color' ? 'base' : 'gradient',
+        });
     }
 
     const closeIcon = (
