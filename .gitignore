@@ -4,6 +4,7 @@ node_modules/
 # Build output
 dist/
 build/
+**/plugin.zip
 
 # Logs
 *.log
