@@ -8,6 +8,11 @@ import glsl from 'vite-plugin-glsl';
 export default defineConfig({
     plugins: [react(), mkcert(), framer(), glsl()],
     build: {
-        target: "ES2022",
+        target: "esnext",
+    },
+    optimizeDeps: {
+        esbuildOptions: {
+            target: "esnext",
+        },
     },
 })
