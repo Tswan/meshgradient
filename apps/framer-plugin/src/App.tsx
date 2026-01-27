@@ -16,6 +16,16 @@ import fragmentShaderSource from './shaders/fragmentShader.glsl';
 
 import { DragDropContext, Droppable, Draggable, DropResult, DroppableProvided, DraggableProvided, DraggableStateSnapshot } from "@hello-pangea/dnd";
 
+// Import Mixpanel SDK
+import mixpanel from "mixpanel-browser";
+
+// Create an instance of the Mixpanel object
+mixpanel.init('fb7146dc74efa5efb23ee1251ffcee12', {
+    debug: false,
+    autocapture: true,
+    record_sessions_percent: 100,
+});
+
 framer.showUI({
     position: "top right",
     width: 260,
@@ -93,17 +103,6 @@ export function App() {
         { id: "color-3", color: {h:120, s:100, l:50, a:1}, x: 50, y: 50, radius: 10 },
     ])
 
-    const [contextMenu, setContextMenu] = useState<{
-        visible: boolean;
-        x: number;
-        y: number;
-        colorId: string | null;
-    }>({
-        visible: false,
-        x: 0,
-        y: 0,
-        colorId: null,
-    });
 
     const [dragKey, setDragKey] = useState(0); // State to force re-render
     const [dragging, setDragging] = useState<number | null>(null); // Index of the currently dragging item
@@ -118,11 +117,11 @@ export function App() {
             y: c.y,
             radius: c.radius
         }));
-    
+
         const instance = await framer.addComponentInstance({
             url: "https://framer.com/m/MeshGradient-l2Dz.js",
             attributes: {
-                width: "300px", 
+                width: "300px",
                 height: "300px",
                 controls: {
                     colors: colorsWithoutId, // Use the filtered colors array
@@ -130,6 +129,11 @@ export function App() {
                     noise: noise,
                 }
             }
+        });
+
+        // Track gradient addition
+        mixpanel.track('Gradient Added', {
+            colorCount: colors.length,
         });
     };
 
@@ -181,6 +185,11 @@ export function App() {
         });
         setBaseColor(randomBaseColor);
         setColors(relatedColorsWithIds);
+
+        // Track randomize action
+        mixpanel.track('Gradient Randomized', {
+            colorCount: relatedColorsWithIds.length,
+        });
     }
 
     const startDragging = (index: number, event: React.MouseEvent) => {
@@ -316,6 +325,9 @@ export function App() {
             radius: newColor.radius,
           },
         ]);
+
+        // Track color addition
+        mixpanel.track('Color Added');
     };
 
     // Function to handle drag end
@@ -334,26 +346,41 @@ export function App() {
     }
 
     // Handle right-click (context menu)
-    const handleRightClick = (
+    const handleRightClick = async (
         event: React.MouseEvent<HTMLDivElement>,
         colorId: string
     ) => {
         event.preventDefault();
-        setContextMenu({
-        visible: true,
-        x: event.clientX,
-        y: event.clientY,
-        colorId,
-        });
+
+        await framer.showContextMenu(
+            [
+                {
+                    label: "Duplicate",
+                    onAction: () => duplicateColor(colorId),
+                },
+                {
+                    label: "Remove",
+                    onAction: () => removeColor(colorId),
+                },
+                { type: "separator" },
+                {
+                    label: "Remove All",
+                    onAction: () => removeAllColors(),
+                },
+            ],
+            {
+                location: { x: event.clientX, y: event.clientY },
+            }
+        );
     };
 
     // Handle color duplication
-    const duplicateColor = () => {
+    const duplicateColor = (colorId: string) => {
         setColors((prevColors) => {
-            const colorToDuplicate = prevColors.find((color) => color.id === contextMenu.colorId);
-    
+            const colorToDuplicate = prevColors.find((color) => color.id === colorId);
+
             if (!colorToDuplicate) return prevColors; // Prevent errors if the color isn't found
-    
+
             return [
                 ...prevColors,
                 {
@@ -362,29 +389,28 @@ export function App() {
                 },
             ];
         });
-    
-        setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
+
+        // Track color duplication
+        mixpanel.track('Color Duplicated');
     };
     
 
     // Handle color removal
-    const removeColor = () => {
-        if (contextMenu.colorId) {
-        setColors(colors.filter((color) => color.id !== contextMenu.colorId));
-        }
-        setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
+    const removeColor = (colorId: string) => {
+        setColors((prevColors) => prevColors.filter((color) => color.id !== colorId));
+
+        // Track color removal
+        mixpanel.track('Color Removed');
     };
 
     // Handle all color removal
     const removeAllColors = () => {
         setColors([]);
-        setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
-    }
 
-    // Close context menu on outside click
-    const closeContextMenu = () => {
-        setContextMenu({ visible: false, x: 0, y: 0, colorId: null });
+        // Track remove all colors action
+        mixpanel.track('All Colors Removed');
     };
+
 
     const handleColorChange = (index: string, newColor: ColorHlsaValue) => {
         if(index === 'base-color') {
@@ -403,6 +429,11 @@ export function App() {
         colorId: string
     ) => {
         setSelectedColorIndex(colorId);
+
+        // Track color picker opened
+        mixpanel.track('Color Picker Opened', {
+            colorType: colorId === 'base-color' ? 'base' : 'gradient',
+        });
     }
 
     const closeIcon = (
@@ -458,7 +489,7 @@ export function App() {
     const selectedColor = colors.find((color) => color.id === selectedColorIndex);
 
     return (
-        <main onClick={closeContextMenu}>
+        <main>
             <div 
                 ref={canvasParentRef} 
                 className="mesh-gradient-container"
@@ -568,14 +599,6 @@ export function App() {
                         )}
                     </Droppable>
                 </DragDropContext>
-                {/* Context menu (tooltip-style delete button) */}
-                {contextMenu.visible && (
-                    <div className="context-menu" style={{ top: `${contextMenu.y}px`, left: `${contextMenu.x}px` }}>
-                        <button onClick={duplicateColor} className="context-menu-button">Duplicate</button>
-                        <button onClick={removeColor} className="context-menu-button">Remove</button>
-                        <button onClick={removeAllColors} className="context-menu-button">Remove All</button>
-                    </div>
-                )}
                 <button onClick={addColor}>
                     Add Color
                 </button>
