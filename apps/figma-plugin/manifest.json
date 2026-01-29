@@ -1,5 +1,5 @@
 {
-  "name": "Mesh Gradient",
+  "name": "Mesh Gradien Maker",
   "id": "mesh-gradient-figma-plugin",
   "api": "1.0.0",
   "main": "dist/code.js",
