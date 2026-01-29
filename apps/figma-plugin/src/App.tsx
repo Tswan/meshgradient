@@ -392,7 +392,7 @@ export function App() {
             onMouseUp={stopDragging}
             onMouseLeave={stopDragging}
           >
-            <div style={{ borderRadius: '8px' }}>
+            <div className="mesh-gradient">
                 <MeshGradient
                 baseColor={chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).hex()}
                 noiseType={NoiseType.PERLIN}
@@ -421,7 +421,7 @@ export function App() {
           </div>
         </div>
 
-        <div className="scroll-container" style={{ maxHeight: '300px', overflowY: 'auto' }}>
+        <div className="scroll-container">
           <div className="color-input-container underline" style={{ marginBottom: '12px' }}>
             <div style={{
               display: "flex",
