@@ -48,7 +48,7 @@ export function App() {
 
   const [dragKey, setDragKey] = useState(0); // State to force re-render
   const [selectedColorIndex, setSelectedColorIndex] = useState<string | null>(null);
-  const [baseColor, setBaseColor] = useState<ColorHslValue>({h:220, s:100, l:50, a:1});
+  const [baseColor, setBaseColor] = useState<ColorHslValue>({h:0, s:100, l:100, a:1});
 
   // Convert colors to the format expected by mesh-gradient
   const meshGradientColors = colors.map(color => ({
@@ -377,14 +377,13 @@ export function App() {
   return (
     <main onClick={closeContextMenu}>
       <div style={{ 
-        padding: '12px', 
+        // padding: '12px', 
         background: 'var(--figma-color-bg)', 
         color: 'var(--figma-color-text)',
         height: '100vh',
         overflow: 'auto'
       }}>
         <div>
-          <h2 style={{ margin: '0 0 12px 0', fontSize: '14px' }}>Mesh Gradient Plugin</h2>
           <div 
             ref={canvasParentRef} 
             className="mesh-gradient-container"
@@ -634,14 +633,14 @@ export function App() {
               fontSize: '11px',
               cursor: 'pointer',
               width: '100%',
-              marginTop: '8px'
+              marginTop: '8px',
             }}
           >
             Add Color
           </button>
         </div>
 
-        <div style={{ marginTop: '12px' }}>
+        <div className="bottom-drawer">
           <button 
             onClick={setRandomColors}
             style={{
@@ -671,7 +670,7 @@ export function App() {
               width: '48%'
             }}
           >
-            Apply
+            Add Gradient
           </button>
         </div>
       </div>
