@@ -18,7 +18,7 @@ export default defineConfig({
   build: {
     target: "esnext",
     outDir: resolve(__dirname, "dist"),
-    emptyOutDir: true,
+    emptyOutDir: false,
     cssCodeSplit: false,
     assetsInlineLimit: 100000000,
     rollupOptions: {

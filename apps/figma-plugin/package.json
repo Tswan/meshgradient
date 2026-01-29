@@ -5,10 +5,12 @@
   "description": "A Figma plugin for creating mesh gradients using WebGL",
   "main": "dist/code.js",
   "scripts": {
-    "dev": "npm run build:ui -- --watch & npm run build:code -- --watch",
+    "clean": "rm -rf dist",
+    "dev": "npm run build && npm run dev:watch",
+    "dev:watch": "npm run dev:ui & npm run dev:code",
     "dev:ui": "vite build --watch",
     "dev:code": "vite build --config vite.config.code.ts --watch",
-    "build": "npm run build:ui && npm run build:code",
+    "build": "npm run clean && npm run build:ui && npm run build:code",
     "build:ui": "vite build",
     "build:code": "vite build --config vite.config.code.ts"
   },
