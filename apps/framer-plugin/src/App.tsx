@@ -97,6 +97,24 @@ export function App() {
     const noise = 0;
     const animate = false;
 
+    // Identify user in Mixpanel
+    useEffect(() => {
+        const identifyUser = async () => {
+            try {
+                const user = await framer.getCurrentUser();
+                mixpanel.identify(user.id);
+                mixpanel.people.set({
+                    $name: user.name,
+                    'Framer User ID': user.id,
+                });
+            } catch (error) {
+                console.error('Failed to identify user:', error);
+            }
+        };
+
+        identifyUser();
+    }, []);
+
     const [colors, setColors] = useState<Color[]>([
         { id: "color-1", color: {h:0, s:100, l:50, a:1}, x: 0, y: 0, radius: 10 },
         { id: "color-2", color: {h:240, s:100, l:50, a:1}, x: 80, y: 20, radius: 10 },
