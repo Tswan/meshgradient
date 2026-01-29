@@ -383,7 +383,7 @@ export function App() {
         height: '100vh',
         overflow: 'auto'
       }}>
-        <div style={{ marginBottom: '12px' }}>
+        <div>
           <h2 style={{ margin: '0 0 12px 0', fontSize: '14px' }}>Mesh Gradient Plugin</h2>
           <div 
             ref={canvasParentRef} 
