@@ -634,6 +634,7 @@ export function App() {
               cursor: 'pointer',
               width: '100%',
               marginTop: '8px',
+              marginBottom: '12px'
             }}
           >
             Add Color

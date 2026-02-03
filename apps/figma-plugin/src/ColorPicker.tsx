@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import chroma from 'chroma-js';
 import { hslToHex, hslToRgbaString, hslaToRgba, lerp, clamp, map, rgbaToHex, rgbaToHsla, hexToHsl } from "./utils";
 
 interface ColorHlsaValue {
@@ -17,12 +18,10 @@ interface ColorPickerProps {
 const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange: onColorChange, onClose }) => {
   // Parse the initial color or set default values
 
-//   const hueThumbPositionRef = useRef(10);
   const [hueThumbPosition, setHueThumbPosition] = useState(10);
   const hueSliderRef = useRef<HTMLDivElement | null>(null);
   const hueThumbRef = useRef<HTMLDivElement | null>(null);
 
-//   const alphaThumbPositionRef = useRef(10);
   const alphaSliderRef = useRef<HTMLDivElement | null>(null);
   const alphaThumbRef = useRef<HTMLDivElement | null>(null);
   const [alphaThumbPosition, setAlphaThumbPosition] = useState(10);
@@ -32,7 +31,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
 
   const colorRampRef = useRef<HTMLDivElement>(null);
   const calculateXYFromHSL = (saturation: number, lightness: number) => {
-    const x = saturation / 100;
+    let x = saturation / 100;
+    if (lightness === 100 || lightness === 0) {
+      x = 0;
+    }
     const y = x === 0 ? (1 - lightness / 100) : (1 - lightness / 50);
     const newX = Math.min(100, Math.max(0, (x * 100)));
     const newY = Math.min(100, Math.max(0, (y * 100)));
@@ -65,7 +67,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
     g: `${initialRgb.g}`,
     b: `${initialRgb.b}`,
     hex: initialHex,
-});
+  });
 
   const [format, setFormat] = useState("HSL"); // HEX, RGB, or HSL
 
