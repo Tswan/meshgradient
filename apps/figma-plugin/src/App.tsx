@@ -49,6 +49,9 @@ export function App() {
   const [dragKey, setDragKey] = useState(0); // State to force re-render
   const [selectedColorIndex, setSelectedColorIndex] = useState<string | null>(null);
   const [baseColor, setBaseColor] = useState<ColorHslValue>({h:0, s:100, l:100, a:1});
+  const [selectedThumbIndex, setSelectedThumbIndex] = useState<number | null>(null);
+  const [noiseIntensity, setNoiseIntensity] = useState<number>(2);
+  const [draggingRadius, setDraggingRadius] = useState<boolean>(false);
 
   // Convert colors to the format expected by mesh-gradient
   const meshGradientColors = colors.map(color => ({
@@ -68,9 +71,62 @@ export function App() {
   const stopDragging = () => {
     setDragging(null);
     setDragStart(null);
+    setDraggingRadius(false);
+  };
+
+  // Click on gradient background to reposition selected thumb
+  const handleGradientClick = (event: React.MouseEvent) => {
+    if (selectedThumbIndex === null) return;
+    // Ignore if we just finished dragging
+    if (dragging !== null) return;
+
+    const container = canvasParentRef.current;
+    if (!container) return;
+
+    const rect = container.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+    setColors((prevColors) =>
+      prevColors.map((color, index) =>
+        index === selectedThumbIndex
+          ? { ...color, x: Math.min(100, Math.max(0, x)), y: Math.min(100, Math.max(0, y)) }
+          : color
+      )
+    );
+  };
+
+  // Handle radius drag on the ring handle
+  const handleRadiusDrag = (event: React.MouseEvent) => {
+    if (!draggingRadius || selectedThumbIndex === null) return;
+
+    const container = canvasParentRef.current;
+    if (!container) return;
+
+    const rect = container.getBoundingClientRect();
+    const color = colors[selectedThumbIndex];
+    const centerX = (color.x / 100) * rect.width;
+    const centerY = (color.y / 100) * rect.height;
+    const mouseX = event.clientX - rect.left;
+    const mouseY = event.clientY - rect.top;
+
+    const distPx = Math.sqrt((mouseX - centerX) ** 2 + (mouseY - centerY) ** 2);
+    const radiusPercent = Math.min(100, Math.max(1, (distPx / rect.width) * 100));
+
+    setColors((prevColors) =>
+      prevColors.map((c, i) =>
+        i === selectedThumbIndex ? { ...c, radius: Math.round(radiusPercent) } : c
+      )
+    );
   };
 
   const handleGradientDrag = (event: React.MouseEvent) => {
+    // Handle radius ring dragging
+    if (draggingRadius) {
+      handleRadiusDrag(event);
+      return;
+    }
+
     if (dragging === null || dragStart === null) return;
 
     const container = canvasParentRef.current;
@@ -384,39 +440,70 @@ export function App() {
         overflow: 'auto'
       }}>
         <div>
-          <div 
-            ref={canvasParentRef} 
+          <div
+            ref={canvasParentRef}
             className="mesh-gradient-container"
             onMouseMove={handleGradientDrag}
             onMouseUp={stopDragging}
             onMouseLeave={stopDragging}
+            onClick={handleGradientClick}
           >
             <div className="mesh-gradient">
                 <MeshGradient
                 baseColor={chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).hex()}
                 noiseType={NoiseType.PERLIN}
                 noise={96}
-                noiseIntensity={2}
+                noiseIntensity={noiseIntensity}
                 colors={meshGradientColors}
                 animate={false}
                 style={{ width: "100%", height: "200px" }}
                 />
-
             </div>
-            {colors.map((color, index) => (
-              <div
-                key={color.id}
-                className="mesh-gradient-position-thumb"
-                style={{
-                  backgroundColor: chroma.hsl(color.color.h, color.color.s / 100, color.color.l / 100).alpha(color.color.a).css(),
-                  left: `${color.x}%`,
-                  top: `${color.y}%`,
-                }}
-                onMouseDown={(e) => {
-                  startDragging(index, e);
-                }}
-              />
-            ))}
+            {colors.map((color, index) => {
+              const isSelected = selectedThumbIndex === index;
+              const thumbColor = chroma.hsl(color.color.h, color.color.s / 100, color.color.l / 100).alpha(color.color.a).css();
+              return (
+                <React.Fragment key={color.id}>
+                  {isSelected && (
+                    <div
+                      className="mesh-gradient-radius-ring"
+                      style={{
+                        left: `${color.x}%`,
+                        top: `${color.y}%`,
+                        width: `${color.radius * 2}%`,
+                        height: `${color.radius * 2}%`,
+                      }}
+                    >
+                      <div
+                        className="mesh-gradient-radius-handle"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setDraggingRadius(true);
+                        }}
+                      />
+                    </div>
+                  )}
+                  <div
+                    className={`mesh-gradient-position-thumb${isSelected ? ' selected' : ''}`}
+                    style={{
+                      backgroundColor: thumbColor,
+                      left: `${color.x}%`,
+                      top: `${color.y}%`,
+                    }}
+                    onMouseDown={(e) => {
+                      e.stopPropagation();
+                      setSelectedThumbIndex(index);
+                      startDragging(index, e);
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedThumbIndex(index);
+                    }}
+                  />
+                </React.Fragment>
+              );
+            })}
           </div>
         </div>
 
@@ -642,37 +729,52 @@ export function App() {
         </div>
 
         <div className="bottom-drawer">
-          <button 
-            onClick={setRandomColors}
-            style={{
-              background: 'var(--figma-color-bg-secondary)',
-              color: 'var(--figma-color-text)',
-              border: '1px solid var(--figma-color-border)',
-              borderRadius: '4px',
-              padding: '6px 12px',
-              fontSize: '11px',
-              cursor: 'pointer',
-              marginRight: '8px',
-              width: '48%'
-            }}
-          >
-            Randomize
-          </button>
-          <button 
-            onClick={applyGradient}
-            style={{
-              background: 'var(--figma-color-bg-brand)',
-              color: 'var(--figma-color-text-onbrand)',
-              border: 'none',
-              borderRadius: '4px',
-              padding: '6px 12px',
-              fontSize: '11px',
-              cursor: 'pointer',
-              width: '48%'
-            }}
-          >
-            Add Gradient
-          </button>
+          <div className="bottom-drawer-noise">
+            <label style={{ fontSize: '11px', color: 'var(--figma-color-text-secondary)', whiteSpace: 'nowrap' }}>Noise</label>
+            <input
+              type="range"
+              min="0"
+              max="10"
+              step="0.1"
+              value={noiseIntensity}
+              onChange={(e) => setNoiseIntensity(parseFloat(e.target.value))}
+              className="noise-slider"
+            />
+            <span style={{ fontSize: '10px', color: 'var(--figma-color-text-secondary)', minWidth: '24px', textAlign: 'right' }}>{noiseIntensity.toFixed(1)}</span>
+          </div>
+          <div className="bottom-drawer-buttons">
+            <button
+              onClick={setRandomColors}
+              style={{
+                background: 'var(--figma-color-bg-secondary)',
+                color: 'var(--figma-color-text)',
+                border: '1px solid var(--figma-color-border)',
+                borderRadius: '4px',
+                padding: '6px 12px',
+                fontSize: '11px',
+                cursor: 'pointer',
+                marginRight: '8px',
+                width: '48%'
+              }}
+            >
+              Randomize
+            </button>
+            <button
+              onClick={applyGradient}
+              style={{
+                background: 'var(--figma-color-bg-brand)',
+                color: 'var(--figma-color-text-onbrand)',
+                border: 'none',
+                borderRadius: '4px',
+                padding: '6px 12px',
+                fontSize: '11px',
+                cursor: 'pointer',
+                width: '48%'
+              }}
+            >
+              Add Gradient
+            </button>
+          </div>
         </div>
       </div>
     </main>

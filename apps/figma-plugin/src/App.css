@@ -45,6 +45,41 @@
   box-shadow: white 0px 0px 0px 3px inset, rgba(0, 0, 0, 0.2) 0px 0px 0px 4px inset, rgba(0, 0, 0, 0.2) 0px 0px 0px 1px;
 }
 
+.mesh-gradient-position-thumb.selected {
+  box-shadow: white 0px 0px 0px 3px inset, rgba(0, 0, 0, 0.3) 0px 0px 0px 4px inset, var(--framer-color-tint) 0px 0px 0px 2px;
+  z-index: 12;
+}
+
+/* Radius ring around selected thumb */
+.mesh-gradient-radius-ring {
+  position: absolute;
+  border: 1.5px dashed rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* Radius drag handle on ring edge */
+.mesh-gradient-radius-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border: 1.5px solid var(--framer-color-tint);
+  border-radius: 50%;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  cursor: ns-resize;
+  pointer-events: all;
+  z-index: 11;
+}
+
+.mesh-gradient-radius-handle:hover {
+  background: var(--framer-color-tint);
+}
+
 /* Color Input Styles */
 .color-input-container {
   margin-bottom: 8px;
@@ -259,6 +294,7 @@ input.percent::after {
 /* Scroll Container */
 .scroll-container {
   padding: 12px;
+  padding-bottom: 64px;
   overflow-y: auto;
   max-height: 322px
 }
@@ -275,7 +311,9 @@ main {
 
 .bottom-drawer {
   display: flex;
-  position: absolute;
+  flex-direction: column;
+  gap: 8px;
+  position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
@@ -283,6 +321,38 @@ main {
   background: var(--figma-color-bg);
   border-top: 1px solid var(--figma-color-border);
   z-index: 1000;
+}
+
+.bottom-drawer-noise {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bottom-drawer-buttons {
+  display: flex;
+}
+
+.noise-slider {
+  flex: 1;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--figma-color-border);
+  border-radius: 2px;
+  outline: none;
+  width: 100%;
+}
+
+.noise-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--framer-color-tint);
+  cursor: pointer;
+  border: none;
 }
 
 input, button, textarea, select {
