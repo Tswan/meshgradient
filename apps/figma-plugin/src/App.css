@@ -13,10 +13,17 @@
     --framer-color-tint-extra-dark: #0077FF;
 }
 
+.app {
+  background: var(--figma-color-bg); 
+  color: var(--figma-color-text);
+  height: 100vh;
+  overflow: hidden;
+}
+
 /* Mesh Gradient Container Styles */
 .mesh-gradient-container {
   position: relative;
-  height: 200px;
+  height: 226px;
   margin: 12px 12px 0 12px;
   box-sizing: border-box;
   overflow: visible;

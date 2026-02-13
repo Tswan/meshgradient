@@ -50,7 +50,7 @@ export function App() {
   const [selectedColorIndex, setSelectedColorIndex] = useState<string | null>(null);
   const [baseColor, setBaseColor] = useState<ColorHslValue>({h:0, s:100, l:100, a:1});
   const [selectedThumbIndex, setSelectedThumbIndex] = useState<number | null>(null);
-  const [noiseIntensity, setNoiseIntensity] = useState<number>(2);
+  const [noiseIntensity, setNoiseIntensity] = useState<number>(96);
   const [draggingRadius, setDraggingRadius] = useState<boolean>(false);
 
   // Convert colors to the format expected by mesh-gradient
@@ -71,7 +71,9 @@ export function App() {
   const stopDragging = () => {
     setDragging(null);
     setDragStart(null);
-    setDraggingRadius(false);
+    setTimeout(() => {
+      setDraggingRadius(false);
+    },100)
   };
 
   // Click on gradient background to reposition selected thumb
@@ -79,7 +81,8 @@ export function App() {
     if (selectedThumbIndex === null) return;
     // Ignore if we just finished dragging
     if (dragging !== null) return;
-
+    if (draggingRadius) return;
+    
     const container = canvasParentRef.current;
     if (!container) return;
 
@@ -110,7 +113,7 @@ export function App() {
     const mouseX = event.clientX - rect.left;
     const mouseY = event.clientY - rect.top;
 
-    const distPx = Math.sqrt((mouseX - centerX) ** 2 + (mouseY - centerY) ** 2);
+    const distPx = Math.sqrt((mouseX - centerX) ** 2 + (mouseY - centerY) ** 2) / 4;
     const radiusPercent = Math.min(100, Math.max(1, (distPx / rect.width) * 100));
 
     setColors((prevColors) =>
@@ -337,8 +340,7 @@ export function App() {
           React.createElement(MeshGradientComponent as any, {
             baseColor: chroma.default.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).hex(),
             noiseType: NoiseTypeEnum.PERLIN,
-            noise: 96,
-            noiseIntensity: 2,
+            noise: noiseIntensity,
             colors: meshGradientColors,
             animate: false,
             style: { width: "100%", height: "100%" }
@@ -432,13 +434,7 @@ export function App() {
 
   return (
     <main onClick={closeContextMenu}>
-      <div style={{ 
-        // padding: '12px', 
-        background: 'var(--figma-color-bg)', 
-        color: 'var(--figma-color-text)',
-        height: '100vh',
-        overflow: 'auto'
-      }}>
+      <div className='app'>
         <div>
           <div
             ref={canvasParentRef}
@@ -452,11 +448,10 @@ export function App() {
                 <MeshGradient
                 baseColor={chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).hex()}
                 noiseType={NoiseType.PERLIN}
-                noise={96}
-                noiseIntensity={noiseIntensity}
+                noise={noiseIntensity}
                 colors={meshGradientColors}
                 animate={false}
-                style={{ width: "100%", height: "200px" }}
+                style={{ width: "100%", height: "226px" }}
                 />
             </div>
             {colors.map((color, index) => {
@@ -470,8 +465,8 @@ export function App() {
                       style={{
                         left: `${color.x}%`,
                         top: `${color.y}%`,
-                        width: `${color.radius * 2}%`,
-                        height: `${color.radius * 2}%`,
+                        width: `${color.radius * 8}%`,
+                        height: `${color.radius * 8}%`,
                       }}
                     >
                       <div
@@ -509,6 +504,19 @@ export function App() {
 
         <div className="scroll-container">
           <div className="color-input-container underline" style={{ marginBottom: '12px' }}>
+            <div className="bottom-drawer-noise">
+              <label style={{ fontSize: '11px', color: 'var(--figma-color-text-secondary)', whiteSpace: 'nowrap' }}>Noise</label>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value={noiseIntensity}
+                onChange={(e) => setNoiseIntensity(parseFloat(e.target.value))}
+                className="noise-slider"
+              />
+              <span style={{ fontSize: '10px', color: 'var(--figma-color-text-secondary)', minWidth: '24px', textAlign: 'right' }}>{noiseIntensity.toFixed(1)}</span>
+            </div>
             <div style={{
               display: "flex",
               flexDirection: "row",
@@ -729,19 +737,6 @@ export function App() {
         </div>
 
         <div className="bottom-drawer">
-          <div className="bottom-drawer-noise">
-            <label style={{ fontSize: '11px', color: 'var(--figma-color-text-secondary)', whiteSpace: 'nowrap' }}>Noise</label>
-            <input
-              type="range"
-              min="0"
-              max="10"
-              step="0.1"
-              value={noiseIntensity}
-              onChange={(e) => setNoiseIntensity(parseFloat(e.target.value))}
-              className="noise-slider"
-            />
-            <span style={{ fontSize: '10px', color: 'var(--figma-color-text-secondary)', minWidth: '24px', textAlign: 'right' }}>{noiseIntensity.toFixed(1)}</span>
-          </div>
           <div className="bottom-drawer-buttons">
             <button
               onClick={setRandomColors}
