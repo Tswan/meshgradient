@@ -167,7 +167,52 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
   
     // Update drag start to the current event position
     setDragStart({ x: event.clientX, y: event.clientY });
-  };  
+  };
+
+  // Click anywhere on the color ramp to reposition the thumb
+  const handleRampClick = (event: React.MouseEvent) => {
+    if (!colorRampRef.current) return;
+    // Skip if this was the end of a drag
+    if (dragging !== null) return;
+
+    const gradientRect = colorRampRef.current.getBoundingClientRect();
+
+    const xPercent = Math.min(
+      Math.max((event.clientX - gradientRect.left) / gradientRect.width, 0),
+      1
+    );
+    const yPercent = map(event.clientY - gradientRect.top, -5, 85, 0, 1);
+
+    const saturation = Math.round(xPercent * 100);
+    const yFactor = 0.5 + (0.5 * (1 - xPercent));
+    const lightness = Math.round(Math.min(
+      Math.max((yFactor - (yPercent * yFactor)) * 100, 0),
+      100
+    ));
+
+    setColor((prevColor) => ({
+      ...prevColor,
+      saturation,
+      lightness,
+    }));
+
+    const rgbaColor = hslaToRgba(color.hue, saturation, lightness, color.alpha);
+
+    setInputValues((prev) => ({
+      ...prev,
+      hex: hslToHex(color.hue, saturation, lightness),
+      r: rgbaColor.r.toString(),
+      g: rgbaColor.g.toString(),
+      b: rgbaColor.b.toString(),
+      saturation: saturation.toString(),
+      lightness: lightness.toString(),
+    }));
+
+    const newX = Math.min(100, Math.max(0, ((event.clientX - 16) / gradientRect.width) * 100));
+    const newY = Math.min(100, Math.max(0, ((event.clientY - gradientRect.top) / gradientRect.height) * 100));
+
+    setRampPos({ x: newX, y: newY });
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -330,6 +375,31 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
     document.addEventListener("mouseup", handleMouseUp);
   };
 
+  // Click anywhere on a slider to jump the thumb there
+  const handleSliderClick = (
+    e: React.MouseEvent,
+    sliderType: "hue" | "alpha"
+  ) => {
+    const sliderRef = sliderType === "hue" ? hueSliderRef.current : alphaSliderRef.current;
+    if (!sliderRef) return;
+
+    const sliderRect = sliderRef.getBoundingClientRect();
+    const newLeft = lerp(5, sliderRect.width - 5, clamp((e.clientX - sliderRect.left) / sliderRect.width, 0, 1));
+    const adjustedLeft = map(newLeft, 5, 225, 0, sliderRect.width);
+
+    const value = sliderType === "hue"
+      ? Math.round((adjustedLeft / sliderRect.width) * 360)
+      : parseFloat((adjustedLeft / sliderRect.width).toFixed(2));
+
+    if (sliderType === "hue") {
+      setHueThumbPosition(newLeft);
+      handleHueChange(value);
+    } else {
+      setAlphaThumbPosition(newLeft);
+      handleOpacityChange(value);
+    }
+  };
+
   // Effect to call the onColorChange callback whenever the color changes
   useEffect(() => {
 
@@ -344,16 +414,18 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
 
   return (
     <div 
+     className=""
         style={{ width: "100%", marginTop: "4px", }}
     >
         <div
           style={{
             position: "relative"
           }}
-          ref={colorRampRef} 
+          ref={colorRampRef}
           onMouseMove={handleGradientDrag}
           onMouseUp={stopDragging}
           onMouseLeave={stopDragging}
+          onClick={handleRampClick}
         >
             <div
                 style={{
@@ -384,6 +456,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                     className="hue-slider slider"
                     draggable={false}
                     ref={hueSliderRef}
+                    onClick={(e) => handleSliderClick(e, "hue")}
                     >
                     <div
                         className="thumb"
@@ -401,6 +474,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                 className="opacity-slider slider"
                 draggable={false}
                 ref={alphaSliderRef}
+                onClick={(e) => handleSliderClick(e, "alpha")}
                 style={{
                     backgroundImage: `linear-gradient(to right, ${hslToRgbaString(color.hue,color.saturation,color.lightness,0)}, ${hslToRgbaString(color.hue, color.saturation, color.lightness, 1)})`,
                 }}
