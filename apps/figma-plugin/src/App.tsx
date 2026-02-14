@@ -601,29 +601,15 @@ export function App() {
                             onContextMenu={(event) =>
                               handleRightClick(event, color.id)
                             }
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              background: 'var(--figma-color-bg-secondary)',
-                              border: '1px solid var(--figma-color-border)',
-                              borderRadius: '4px',
-                              padding: '6px',
-                              cursor: 'pointer'
-                            }}
                           >
                             <div 
                               className="color-input-label" 
                               onClick={() => {handleColorEditing(color.id)}}
-                              style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}
                             >
                               <div 
                                 className="color-swatch" 
                                 style={{ 
                                   backgroundColor: chroma.hsl(color.color.h, color.color.s / 100, color.color.l / 100).alpha(color.color.a).css(),
-                                  width: '20px',
-                                  height: '20px',
-                                  borderRadius: '3px',
-                                  border: '1px solid var(--figma-color-border)'
                                 }}
                               />
                               <p style={{ margin: 0, fontSize: '10px' }}>{color.x.toFixed(0)}, {color.y.toFixed(0)}</p>
@@ -652,65 +638,26 @@ export function App() {
             <div 
               className="context-menu" 
               style={{ 
-                position: 'fixed',
                 top: `${contextMenu.y}px`, 
-                left: `${contextMenu.x}px`,
-                background: 'var(--figma-color-bg)',
-                border: '1px solid var(--figma-color-border)',
-                borderRadius: '4px',
-                padding: '4px',
-                zIndex: 1000,
-                boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                left: `${contextMenu.x}px`
               }}
             >
               <button 
                 onClick={duplicateColor} 
                 className="context-menu-button"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  padding: '6px 12px',
-                  fontSize: '11px',
-                  cursor: 'pointer',
-                  display: 'block',
-                  width: '100%',
-                  textAlign: 'left',
-                  borderRadius: '2px'
-                }}
               >
                 Duplicate
               </button>
               <button 
                 onClick={removeColor} 
                 className="context-menu-button"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  padding: '6px 12px',
-                  fontSize: '11px',
-                  cursor: 'pointer',
-                  display: 'block',
-                  width: '100%',
-                  textAlign: 'left',
-                  borderRadius: '2px'
-                }}
               >
                 Remove
               </button>
               <button 
                 onClick={removeAllColors} 
                 className="context-menu-button"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  padding: '6px 12px',
-                  fontSize: '11px',
-                  cursor: 'pointer',
-                  display: 'block',
-                  width: '100%',
-                  textAlign: 'left',
-                  borderRadius: '2px'
-                }}
+                
               >
                 Remove All
               </button>
@@ -719,18 +666,7 @@ export function App() {
           
           <button 
             onClick={addColor}
-            style={{
-              background: 'var(--figma-color-bg-secondary)',
-              color: 'var(--figma-color-text)',
-              border: '1px solid var(--figma-color-border)',
-              borderRadius: '4px',
-              padding: '8px 12px',
-              fontSize: '11px',
-              cursor: 'pointer',
-              width: '100%',
-              marginTop: '8px',
-              marginBottom: '12px'
-            }}
+            className='add-color-button'
           >
             Add Color
           </button>
@@ -740,32 +676,16 @@ export function App() {
           <div className="bottom-drawer-buttons">
             <button
               onClick={setRandomColors}
+              className='secondary-button'
               style={{
-                background: 'var(--figma-color-bg-secondary)',
-                color: 'var(--figma-color-text)',
-                border: '1px solid var(--figma-color-border)',
-                borderRadius: '4px',
-                padding: '6px 12px',
-                fontSize: '11px',
-                cursor: 'pointer',
-                marginRight: '8px',
-                width: '48%'
+                
               }}
             >
               Randomize
             </button>
             <button
               onClick={applyGradient}
-              style={{
-                background: 'var(--figma-color-bg-brand)',
-                color: 'var(--figma-color-text-onbrand)',
-                border: 'none',
-                borderRadius: '4px',
-                padding: '6px 12px',
-                fontSize: '11px',
-                cursor: 'pointer',
-                width: '48%'
-              }}
+              className='primary-button'
             >
               Add Gradient
             </button>
