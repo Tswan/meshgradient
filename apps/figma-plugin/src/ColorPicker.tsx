@@ -310,6 +310,20 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
 
     setInputValues(updatedInputs);
     setColor(newColor);
+
+    // Sync all visual thumb positions to match the new color
+    const newRampPos = calculateXYFromHSL(newColor.saturation, newColor.lightness);
+    setRampPos({ x: newRampPos.x, y: newRampPos.y });
+
+    if (hueSliderRef.current) {
+      const sliderRect = hueSliderRef.current.getBoundingClientRect();
+      setHueThumbPosition(lerp(5, sliderRect.width - 5, clamp(newColor.hue / 360, 0, 1)));
+    }
+
+    if (alphaSliderRef.current) {
+      const sliderRect = alphaSliderRef.current.getBoundingClientRect();
+      setAlphaThumbPosition(lerp(5, sliderRect.width - 5, clamp(newColor.alpha, 0, 1)));
+    }
   };
 
   const handleHueChange = (value: number) => {
