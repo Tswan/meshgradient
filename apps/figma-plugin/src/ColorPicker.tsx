@@ -340,15 +340,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
     setInputValues((prev) => ({ ...prev, alpha: (value*100).toString()}));
   };
 
-//   const renderEyedropper = () => {
-//     return (
-//         // <button class="button_b1rdbf0o" title="Sample Color" type="button" style="width: 62px; height: 30px; margin-left: 10px; display: flex; align-items: center; justify-content: center;">
-//         //     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">
-//         //         <path fill="currentColor" d="M11.5 2.379A1.5 1.5 0 1 1 13.621 4.5l-1.5 1.5.707.707a1.5 1.5 0 1 1-2.121 2.121l-.268-.267L5.5 13.5a2.122 2.122 0 0 1-3-3l4.939-4.939-.267-.268a1.5 1.5 0 1 1 2.121-2.121l.707.707Zm-8 9.121a.707.707 0 0 0 1 1l4.939-4.939-1-1Z"></path>
-//         //     </svg>
-//         // </button>
-//     );
-//   }
 
   const handleMouseDownOnSlider = (
         e: React.MouseEvent,
