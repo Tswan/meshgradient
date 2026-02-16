@@ -52,6 +52,22 @@ export function App() {
   const [selectedThumbIndex, setSelectedThumbIndex] = useState<number | null>(null);
   const [noiseIntensity, setNoiseIntensity] = useState<number>(96);
   const [draggingRadius, setDraggingRadius] = useState<boolean>(false);
+  const [radiusHandleAngle, setRadiusHandleAngle] = useState<number>(0); // radians
+
+  // Calculate initial angle for radius handle; only redirect toward center
+  // if the handle at the current angle would land outside the gradient bounds
+  const calcInitialHandleAngle = (thumbX: number, thumbY: number, radius: number) => {
+    const currentAngle = radiusHandleAngle;
+    const ringRadiusX = radius * 8 / 2; // half of width in %
+    const ringRadiusY = radius * 8 / 2;
+    const handleX = thumbX + ringRadiusX * Math.cos(currentAngle);
+    const handleY = thumbY + ringRadiusY * Math.sin(currentAngle);
+
+    if (handleX < 0 || handleX > 100 || handleY < 0 || handleY > 100) {
+      return Math.atan2(50 - thumbY, 50 - thumbX);
+    }
+    return currentAngle;
+  };
 
   // Convert colors to the format expected by mesh-gradient
   const meshGradientColors = colors.map(color => ({
@@ -112,6 +128,10 @@ export function App() {
     const centerY = (color.y / 100) * rect.height;
     const mouseX = event.clientX - rect.left;
     const mouseY = event.clientY - rect.top;
+
+    // Update handle angle to follow mouse around the ring
+    const angle = Math.atan2(mouseY - centerY, mouseX - centerX);
+    setRadiusHandleAngle(angle);
 
     const distPx = Math.sqrt((mouseX - centerX) ** 2 + (mouseY - centerY) ** 2) / 4;
     const radiusPercent = Math.min(100, Math.max(1, (distPx / rect.width) * 100));
@@ -459,26 +479,34 @@ export function App() {
               const thumbColor = chroma.hsl(color.color.h, color.color.s / 100, color.color.l / 100).alpha(color.color.a).css();
               return (
                 <React.Fragment key={color.id}>
-                  {isSelected && (
-                    <div
-                      className="mesh-gradient-radius-ring"
-                      style={{
-                        left: `${color.x}%`,
-                        top: `${color.y}%`,
-                        width: `${color.radius * 8}%`,
-                        height: `${color.radius * 8}%`,
-                      }}
-                    >
+                  {isSelected && (() => {
+                    const handleX = 50 + 50 * Math.cos(radiusHandleAngle);
+                    const handleY = 50 + 50 * Math.sin(radiusHandleAngle);
+                    return (
                       <div
-                        className="mesh-gradient-radius-handle"
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setDraggingRadius(true);
+                        className="mesh-gradient-radius-ring"
+                        style={{
+                          left: `${color.x}%`,
+                          top: `${color.y}%`,
+                          width: `${color.radius * 8}%`,
+                          height: `${color.radius * 8}%`,
                         }}
-                      />
-                    </div>
-                  )}
+                      >
+                        <div
+                          className="mesh-gradient-radius-handle"
+                          style={{
+                            left: `${handleX}%`,
+                            top: `${handleY}%`,
+                          }}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setDraggingRadius(true);
+                          }}
+                        />
+                      </div>
+                    );
+                  })()}
                   <div
                     className={`mesh-gradient-position-thumb${isSelected ? ' selected' : ''}`}
                     style={{
@@ -489,11 +517,13 @@ export function App() {
                     onMouseDown={(e) => {
                       e.stopPropagation();
                       setSelectedThumbIndex(index);
+                      setRadiusHandleAngle(calcInitialHandleAngle(color.x, color.y, color.radius));
                       startDragging(index, e);
                     }}
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelectedThumbIndex(index);
+                      setRadiusHandleAngle(calcInitialHandleAngle(color.x, color.y, color.radius));
                     }}
                   />
                 </React.Fragment>
@@ -505,7 +535,7 @@ export function App() {
         <div className="scroll-container">
           <div className="color-input-container underline" style={{ marginBottom: '12px' }}>
             <div className="bottom-drawer-noise">
-              <label style={{ fontSize: '11px', color: 'var(--figma-color-text-secondary)', whiteSpace: 'nowrap' }}>Noise</label>
+              <label style={{ fontSize: '12px', color: 'var(--figma-color-text-secondary)', whiteSpace: 'nowrap' }}>Noise</label>
               <input
                 type="range"
                 min="0"
@@ -523,7 +553,7 @@ export function App() {
               alignItems: "center",
               gap: "16px",
             }}>
-              <p style={{textWrap:"nowrap", fontSize: '11px', margin: 0}}>Base Color</p>
+              <p style={{textWrap:"nowrap", fontSize: '12px', fontWeight: '500', margin: 0}}>Base Color</p>
               <div
                 className="color-input"
                 onClick={() => {
@@ -569,7 +599,7 @@ export function App() {
             )}
           </div>
           
-          <h3 style={{ fontSize: '12px', margin: '0 0 8px 0' }}>Colors</h3>
+          <h3 style={{ fontSize: '12px', fontWeight: '500', margin: '0 0 8px 0' }}>Colors</h3>
           <DragDropContext onBeforeDragStart={handleCloseColorPicker} onDragEnd={handleDragEnd}>
             <Droppable droppableId="colorList">
               {(provided: DroppableProvided) => (
