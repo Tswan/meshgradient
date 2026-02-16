@@ -32,6 +32,8 @@ export function App() {
   const [dragging, setDragging] = useState<number | null>(null);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const canvasParentRef = useRef<HTMLDivElement>(null);
+  const justSelectedThumb = useRef(false);
+  const didDragThumb = useRef(false);
 
   // Color management state
   const [contextMenu, setContextMenu] = useState<{
@@ -151,6 +153,8 @@ export function App() {
     }
 
     if (dragging === null || dragStart === null) return;
+
+    didDragThumb.current = true;
 
     const container = canvasParentRef.current;
     if (!container) return;
@@ -462,7 +466,6 @@ export function App() {
             onMouseMove={handleGradientDrag}
             onMouseUp={stopDragging}
             onMouseLeave={stopDragging}
-            onClick={handleGradientClick}
           >
             <div className="mesh-gradient">
                 <MeshGradient
@@ -516,14 +519,28 @@ export function App() {
                     }}
                     onMouseDown={(e) => {
                       e.stopPropagation();
-                      setSelectedThumbIndex(index);
-                      setRadiusHandleAngle(calcInitialHandleAngle(color.x, color.y, color.radius));
+                      if (selectedThumbIndex !== index) {
+                        setSelectedThumbIndex(index);
+                        setRadiusHandleAngle(calcInitialHandleAngle(color.x, color.y, color.radius));
+                        justSelectedThumb.current = true;
+                      }
                       startDragging(index, e);
                     }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setSelectedThumbIndex(index);
+                      
                       setRadiusHandleAngle(calcInitialHandleAngle(color.x, color.y, color.radius));
+                      if (justSelectedThumb.current) {
+                        justSelectedThumb.current = false;
+                        return;
+                      }
+                      if (didDragThumb.current) {
+                        didDragThumb.current = false;
+                        return;
+                      }
+                      if (selectedThumbIndex === index) {
+                        setSelectedThumbIndex(null);
+                      }
                     }}
                   />
                 </React.Fragment>
