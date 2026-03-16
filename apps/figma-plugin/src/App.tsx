@@ -483,23 +483,27 @@ export function App() {
               return (
                 <React.Fragment key={color.id}>
                   {isSelected && (() => {
-                    const handleX = 50 + 50 * Math.cos(radiusHandleAngle);
-                    const handleY = 50 + 50 * Math.sin(radiusHandleAngle);
+                    const ringSize = color.radius * 8; // % of container
+                    const ringRadiusX = ringSize / 2;
+                    const ringRadiusY = ringSize / 2;
+                    const handleAbsX = color.x + ringRadiusX * Math.cos(radiusHandleAngle);
+                    const handleAbsY = color.y + ringRadiusY * Math.sin(radiusHandleAngle);
                     return (
-                      <div
-                        className="mesh-gradient-radius-ring"
-                        style={{
-                          left: `${color.x}%`,
-                          top: `${color.y}%`,
-                          width: `${color.radius * 8}%`,
-                          height: `${color.radius * 8}%`,
-                        }}
-                      >
+                      <>
+                        <div
+                          className="mesh-gradient-radius-ring"
+                          style={{
+                            left: `${color.x}%`,
+                            top: `${color.y}%`,
+                            width: `${ringSize}%`,
+                            height: `${ringSize}%`,
+                          }}
+                        />
                         <div
                           className="mesh-gradient-radius-handle"
                           style={{
-                            left: `${handleX}%`,
-                            top: `${handleY}%`,
+                            left: `${handleAbsX}%`,
+                            top: `${handleAbsY}%`,
                           }}
                           onMouseDown={(e) => {
                             e.preventDefault();
@@ -507,7 +511,7 @@ export function App() {
                             setDraggingRadius(true);
                           }}
                         />
-                      </div>
+                      </>
                     );
                   })()}
                   <div
