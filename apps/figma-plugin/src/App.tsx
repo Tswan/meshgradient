@@ -3,7 +3,7 @@ import MeshGradient, { NoiseType } from 'mesh-gradient';
 import chroma from 'chroma-js';
 import { DragDropContext, Droppable, Draggable, DropResult, DroppableProvided, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd';
 import ColorPicker from './ColorPicker';
-import { generateAnalogousColors, generateAnalogousColor, getRandomInt } from './utils';
+import { generateAnalogousColors, generateAnalogousColor, getRandomInt, lerp, clamp, map } from './utils';
 import './App.css';
 
 interface ColorHslValue {
@@ -53,6 +53,8 @@ export function App() {
   const [baseColor, setBaseColor] = useState<ColorHslValue>({h:0, s:100, l:100, a:1});
   const [selectedThumbIndex, setSelectedThumbIndex] = useState<number | null>(null);
   const [noiseIntensity, setNoiseIntensity] = useState<number>(96);
+  const noiseSliderRef = useRef<HTMLDivElement | null>(null);
+  const [noiseThumbPosition, setNoiseThumbPosition] = useState(10);
   const [draggingRadius, setDraggingRadius] = useState<boolean>(false);
   const [radiusHandleAngle, setRadiusHandleAngle] = useState<number>(0); // radians
 
@@ -456,6 +458,39 @@ export function App() {
     }
   };
 
+  useEffect(() => {
+    if (!noiseSliderRef.current) return;
+    const sliderRect = noiseSliderRef.current.getBoundingClientRect();
+    setNoiseThumbPosition(lerp(5, sliderRect.width - 5, clamp(noiseIntensity / 100, 0, 1)));
+  }, []);
+
+  const handleNoiseSliderMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!noiseSliderRef.current) return;
+    const sliderRect = noiseSliderRef.current.getBoundingClientRect();
+    const handleMouseMove = (event: MouseEvent) => {
+      const newLeft = lerp(5, sliderRect.width - 5, clamp((event.clientX - sliderRect.left) / sliderRect.width, 0, 1));
+      const adjustedLeft = map(newLeft, 5, sliderRect.width - 5, 0, sliderRect.width);
+      setNoiseThumbPosition(newLeft);
+      setNoiseIntensity(Math.round((adjustedLeft / sliderRect.width) * 100));
+    };
+    const handleMouseUp = () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+    };
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+  };
+
+  const handleNoiseSliderClick = (e: React.MouseEvent) => {
+    if (!noiseSliderRef.current) return;
+    const sliderRect = noiseSliderRef.current.getBoundingClientRect();
+    const newLeft = lerp(5, sliderRect.width - 5, clamp((e.clientX - sliderRect.left) / sliderRect.width, 0, 1));
+    const adjustedLeft = map(newLeft, 5, sliderRect.width - 5, 0, sliderRect.width);
+    setNoiseThumbPosition(newLeft);
+    setNoiseIntensity(Math.round((adjustedLeft / sliderRect.width) * 100));
+  };
+
   return (
     <main onClick={closeContextMenu}>
       <div className='app'>
@@ -555,17 +590,25 @@ export function App() {
 
         <div className="scroll-container">
           <div className="color-input-container underline" style={{ marginBottom: '12px' }}>
-            <div className="bottom-drawer-noise">
-              <label style={{ fontSize: '12px', color: 'var(--figma-color-text-secondary)', whiteSpace: 'nowrap' }}>Noise</label>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                step="1"
-                value={noiseIntensity}
-                onChange={(e) => setNoiseIntensity(parseFloat(e.target.value))}
-                className="noise-slider"
-              />
+            <div className="bottom-drawer-noise"
+              style={{
+                marginBottom: '8px',
+              }}
+            >
+              <label style={{textWrap:"nowrap", fontSize: '12px', fontWeight: '400', margin: 0}}>Noise</label>
+              <div
+                className="opacity-slider slider"
+                draggable={false}
+                ref={noiseSliderRef}
+                onClick={handleNoiseSliderClick}
+                style={{ background: 'var(--figma-color-border)' }}
+              >
+                <div
+                  className="thumb"
+                  style={{ left: `${noiseThumbPosition}px` }}
+                  onMouseDown={handleNoiseSliderMouseDown}
+                />
+              </div>
               <span style={{ fontSize: '10px', color: 'var(--figma-color-text-secondary)', minWidth: '24px', textAlign: 'right' }}>{noiseIntensity.toFixed(1)}</span>
             </div>
             <div style={{
@@ -574,7 +617,7 @@ export function App() {
               alignItems: "center",
               gap: "16px",
             }}>
-              <p style={{textWrap:"nowrap", fontSize: '12px', fontWeight: '500', margin: 0}}>Base Color</p>
+              <p style={{textWrap:"nowrap", fontSize: '12px', fontWeight: '400', margin: 0}}>Base Color</p>
               <div
                 className="color-input"
                 onClick={() => {

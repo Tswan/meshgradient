@@ -583,7 +583,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                     name="alpha"
                     value={inputValues.alpha}
                     onChange={handleInputChange}
-                    style={{ flex: 1 }}
                     title="Alpha"
                     placeholder="Alpha"
                   />
