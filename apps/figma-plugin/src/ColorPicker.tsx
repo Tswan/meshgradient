@@ -418,14 +418,9 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
   const currentColor = hslToHex(color.hue,100,50);
 
   return (
-    <div 
-     className=""
-        style={{ width: "100%", marginTop: "4px", }}
-    >
+    <div className="color-picker">
         <div
-          style={{
-            position: "relative"
-          }}
+          className="color-ramp"
           ref={colorRampRef}
           onMouseMove={handleGradientDrag}
           onMouseUp={stopDragging}
@@ -433,14 +428,8 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
           onClick={handleRampClick}
         >
             <div
-                style={{
-                    width: "100%",
-                    height: "80px",
-                    borderRadius: "8px",
-                    marginBottom: "10px",
-                    backgroundImage: "linear-gradient(rgba(0, 0, 0, 0), black), linear-gradient(to left, rgba(255, 255, 255, 0), white)",
-                    backgroundColor: currentColor,
-                }}
+                className="color-ramp-gradient"
+                style={{ backgroundColor: currentColor }}
             />
             <div
               className="color-ramp-position-thumb"
@@ -454,9 +443,9 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
               }}
             />
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap:"8px", width: "100%" }}>
+        <div className="color-picker-sliders">
             {/* Hue Slider */}
-            <div style={{ display: "flex", alignItems: "center" }}>
+            <div className="slider-row">
                 <div
                     className="hue-slider slider"
                     draggable={false}
@@ -466,15 +455,13 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                     <div
                         className="thumb"
                         ref={hueThumbRef}
-                        style={{
-                            left: `${hueThumbPosition}px`, // Adjust for thumb width
-                        }}
+                        style={{ left: `${hueThumbPosition}px` }}
                         onMouseDown={(e) => handleMouseDownOnSlider(e, "hue")}
                     />
                 </div>
             </div>
             {/* Alpha Slider */}
-            <div style={{ display: "flex", alignItems: "center" }}>
+            <div className="slider-row">
                 <div
                 className="opacity-slider slider"
                 draggable={false}
@@ -487,29 +474,26 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                 <div
                     className="thumb"
                     ref={alphaThumbRef}
-                    style={{
-                        left: `${alphaThumbPosition}px`, // Adjust for thumb width
-                    }}
+                    style={{ left: `${alphaThumbPosition}px` }}
                     onMouseDown={(e) => handleMouseDownOnSlider(e, "alpha")}
                 />
                 </div>
             </div>
-            <div style={{display: "flex", gap: "10px", marginBottom: "4px"}}>
+            <div className="color-picker-inputs">
                 {/* HSL Inputs */}
                 <div className="framer-split-input-container">
-                  {format === 'HEX' && 
+                  {format === 'HEX' &&
                     <input
                       className="framer-left-split-input framer-input"
                       type="text"
                       name="hex"
                       value={inputValues.hex}
                       onChange={handleInputChange}
-                      style={{ flex: 1 }}
                       title="Hex"
                       placeholder="Hex"
                     />
                   }
-                  {format === 'RGB' && 
+                  {format === 'RGB' &&
                     <>
                       <input
                         className="framer-left-split-input framer-input"
@@ -517,7 +501,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                         name="r"
                         value={inputValues.r}
                         onChange={handleInputChange}
-                        style={{ flex: 1 }}
                         title="Red"
                         placeholder="Red"
                       />
@@ -527,7 +510,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                         name="g"
                         value={inputValues.g}
                         onChange={handleInputChange}
-                        style={{ flex: 1 }}
                         title="Green"
                         placeholder="Green"
                       />
@@ -537,7 +519,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                         name="b"
                         value={inputValues.b}
                         onChange={handleInputChange}
-                        style={{ flex: 1 }}
                         title="Blue"
                         placeholder="Blue"
                       />
@@ -551,7 +532,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                         name="hue"
                         value={inputValues.hue}
                         onChange={handleInputChange}
-                        style={{ flex: 1 }}
                         title="Hue"
                         placeholder="Hue"
                       />
@@ -561,7 +541,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                         name="saturation"
                         value={inputValues.saturation}
                         onChange={handleInputChange}
-                        style={{ flex: 1 }}
                         title="Saturation"
                         placeholder="Saturation"
                       />
@@ -571,7 +550,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                         name="lightness"
                         value={inputValues.lightness}
                         onChange={handleInputChange}
-                        style={{ flex: 1 }}
                         title="Lightness"
                         placeholder="Lightness"
                       />
@@ -592,8 +570,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                 <select
                     value={format}
                     onChange={(e) => setFormat(e.target.value)}
-                    className="framer-color-space-input"
-                    style={{ minWidth: "62px", maxWidth: "62px", flex: 1, borderRadius: "8px" }}
+                    className="framer-color-space-input color-format-select"
                 >
                     <option value="HEX">HEX</option>
                     <option value="RGB">RGB</option>

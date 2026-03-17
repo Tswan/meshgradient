@@ -4,7 +4,7 @@ import chroma from 'chroma-js';
 import { DragDropContext, Droppable, Draggable, DropResult, DroppableProvided, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd';
 import ColorPicker from './ColorPicker';
 import { generateAnalogousColors, generateAnalogousColor, getRandomInt, lerp, clamp, map } from './utils';
-import './App.css';
+import './App.scss';
 
 interface ColorHslValue {
   h: number;
@@ -509,7 +509,7 @@ export function App() {
                 noise={noiseIntensity}
                 colors={meshGradientColors}
                 animate={false}
-                style={{ width: "100%", height: "226px" }}
+                style={{ width: "100%", height: "100%" }}
                 />
             </div>
             {colors.map((color, index) => {
@@ -589,13 +589,9 @@ export function App() {
         </div>
 
         <div className="scroll-container">
-          <div className="color-input-container underline" style={{ marginBottom: '12px' }}>
-            <div className="bottom-drawer-noise"
-              style={{
-                marginBottom: '8px',
-              }}
-            >
-              <label style={{textWrap:"nowrap", fontSize: '12px', fontWeight: '400', margin: 0}}>Noise</label>
+          <div className="color-input-container underline">
+            <div className="bottom-drawer-noise">
+              <label className="section-label">Noise</label>
               <div
                 className="opacity-slider slider"
                 draggable={false}
@@ -609,47 +605,27 @@ export function App() {
                   onMouseDown={handleNoiseSliderMouseDown}
                 />
               </div>
-              <span style={{ fontSize: '10px', color: 'var(--figma-color-text-secondary)', minWidth: '24px', textAlign: 'right' }}>{noiseIntensity.toFixed(1)}</span>
+              <span className="noise-value">{noiseIntensity.toFixed(1)}</span>
             </div>
-            <div style={{
-              display: "flex",
-              flexDirection: "row",
-              alignItems: "center",
-              gap: "16px",
-            }}>
-              <p style={{textWrap:"nowrap", fontSize: '12px', fontWeight: '400', margin: 0}}>Base Color</p>
+            <div className="base-color-row">
+              <p className="section-label">Base Color</p>
               <div
                 className="color-input"
                 onClick={() => {
                   if(selectedColorIndex === 'base-color') handleCloseColorPicker();
                 }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  background: 'var(--figma-color-bg-secondary)',
-                  border: '1px solid var(--figma-color-border)',
-                  borderRadius: '4px',
-                  padding: '6px',
-                  cursor: 'pointer',
-                  flex: 1
-                }}
               >
-                <div 
-                  className="color-input-label" 
+                <div
+                  className="color-input-label"
                   onClick={() => {handleColorEditing('base-color')}}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}
                 >
-                  <div 
-                    className="color-swatch" 
-                    style={{ 
+                  <div
+                    className="color-swatch"
+                    style={{
                       backgroundColor: chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).alpha(baseColor.a).css(),
-                      width: '20px',
-                      height: '20px',
-                      borderRadius: '3px',
-                      border: '1px solid var(--figma-color-border)'
                     }}
                   />
-                  <p style={{width:"64%", margin: 0, fontSize: '10px'}}>{chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).hex().toUpperCase()}</p>
+                  <p className="color-hex-label">{chroma.hsl(baseColor.h, baseColor.s / 100, baseColor.l / 100).hex().toUpperCase()}</p>
                   {renderCloseIcon('base-color')}
                 </div>
               </div>
@@ -663,7 +639,7 @@ export function App() {
             )}
           </div>
           
-          <h3 style={{ fontSize: '12px', fontWeight: '500', margin: '0 0 8px 0' }}>Colors</h3>
+          <h3 className="section-heading">Colors</h3>
           <DragDropContext onBeforeDragStart={handleCloseColorPicker} onDragEnd={handleDragEnd}>
             <Droppable droppableId="colorList">
               {(provided: DroppableProvided) => (
@@ -675,15 +651,12 @@ export function App() {
                   {colors.map((color, index) => (
                     <Draggable key={`${color.id}-${dragKey}`} draggableId={color.id} index={index}>
                       {(provided: DraggableProvided, snapshot: DraggableStateSnapshot) => (
-                        <div 
+                        <div
                           {...provided.draggableProps}
                           ref={provided.innerRef}
-                          className="color-input-container"
+                          className="color-input-container color-list-item"
                           style={{
-                            display: "flex", 
-                            flexDirection: "column",
-                            marginBottom: '6px',
-                            ...provided.draggableProps.style, // Add styles for dragging
+                            ...provided.draggableProps.style,
                           }}
                         >
                           <div
@@ -706,7 +679,7 @@ export function App() {
                                   backgroundColor: chroma.hsl(color.color.h, color.color.s / 100, color.color.l / 100).alpha(color.color.a).css(),
                                 }}
                               />
-                              <p style={{ margin: 0, fontSize: '10px' }}>{color.x.toFixed(0)}, {color.y.toFixed(0)}</p>
+                              <p className="color-position-label">{color.x.toFixed(0)}, {color.y.toFixed(0)}</p>
                             </div>
                             {renderColorTabHandle(color.id)}
                           </div>
@@ -771,9 +744,6 @@ export function App() {
             <button
               onClick={setRandomColors}
               className='secondary-button'
-              style={{
-                
-              }}
             >
               Randomize
             </button>

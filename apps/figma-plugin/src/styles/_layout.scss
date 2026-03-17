@@ -1,0 +1,43 @@
+main {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app {
+    background: var(--figma-color-bg);
+    color: var(--figma-color-text);
+    height: 100vh;
+    overflow: hidden;
+}
+
+.scroll-container {
+    padding: 12px;
+    padding-bottom: 64px;
+    overflow-y: auto;
+    max-height: 296px;
+}
+
+.bottom-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    background: var(--figma-color-bg);
+    border-top: 1px solid var(--figma-color-border);
+    z-index: 1000;
+}
+
+.bottom-drawer-noise {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.bottom-drawer-buttons {
+    display: flex;
+}

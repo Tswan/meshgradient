@@ -1,0 +1,68 @@
+.mesh-gradient-container {
+    position: relative;
+    height: 226px;
+    margin: 12px 12px 0 12px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.mesh-gradient {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.mesh-gradient-position-thumb {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: white 0px 0px 0px 3px inset, rgba(0, 0, 0, 0.1) 0px 0px 0px 4px inset,
+        rgba(0, 0, 0, 0.1) 0px 0px 0px 1px;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+
+    &:hover {
+        box-shadow: white 0px 0px 0px 3px inset, rgba(0, 0, 0, 0.2) 0px 0px 0px 4px inset,
+            rgba(0, 0, 0, 0.2) 0px 0px 0px 1px;
+    }
+
+    &.selected {
+        box-shadow: white 0px 0px 0px 3px inset, rgba(0, 0, 0, 0.3) 0px 0px 0px 4px inset,
+            var(--framer-color-tint) 0px 0px 0px 2px;
+        z-index: 12;
+    }
+}
+
+.mesh-gradient-radius-ring {
+    position: absolute;
+    mix-blend-mode: difference;
+    border: 1.5px dashed rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9;
+}
+
+.mesh-gradient-radius-handle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: white;
+    border: 1.5px solid var(--framer-color-tint);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    pointer-events: all;
+    z-index: 11;
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    &:hover {
+        background: var(--framer-color-tint);
+    }
+}

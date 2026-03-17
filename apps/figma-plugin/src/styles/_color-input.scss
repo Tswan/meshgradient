@@ -1,0 +1,115 @@
+.color-input-container {
+    margin-bottom: 8px;
+
+    &.underline {
+        border-bottom: 1px solid var(--figma-color-border);
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+    }
+}
+
+.color-input {
+    display: flex;
+    align-items: center;
+    background: var(--figma-color-bg-secondary);
+    border: 1px solid var(--figma-color-border);
+    border-radius: 4px;
+    padding: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.color-input-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    cursor: pointer;
+}
+
+.color-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    border: 1px solid var(--figma-color-border);
+    flex-shrink: 0;
+}
+
+.color-input-close {
+    padding: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    margin-left: auto;
+    color: var(--figma-color-text-secondary);
+
+    &:hover {
+        background: var(--figma-color-bg-hover);
+        color: var(--figma-color-text);
+    }
+}
+
+.color-input-handle {
+    padding: 4px;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    margin-left: auto;
+    color: var(--figma-color-text-secondary);
+
+    &:hover {
+        background: var(--figma-color-bg-hover);
+        color: var(--figma-color-text);
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+// Base color row
+.base-color-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+
+    .color-input {
+        flex: 1;
+    }
+}
+
+// Shared label style used in noise and base color rows
+.section-label {
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 400;
+    margin: 0;
+}
+
+.section-heading {
+    font-size: 12px;
+    font-weight: 500;
+    margin: 0 0 8px 0;
+}
+
+.color-hex-label {
+    width: 64%;
+    margin: 0;
+    font-size: 10px;
+}
+
+.color-list-item {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 6px;
+}
+
+.color-position-label {
+    margin: 0;
+    font-size: 10px;
+}

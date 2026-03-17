@@ -1,0 +1,28 @@
+.context-menu {
+    position: fixed;
+    background: var(--figma-color-bg);
+    border: 1px solid var(--figma-color-border);
+    border-radius: 4px;
+    padding: 4px;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    min-width: 120px;
+}
+
+.context-menu-button {
+    background: transparent;
+    border: none;
+    padding: 6px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+    text-align: left;
+    border-radius: 2px;
+    color: var(--figma-color-text);
+    transition: background-color 0.15s ease;
+
+    &:hover {
+        background: var(--figma-color-bg-hover);
+    }
+}
