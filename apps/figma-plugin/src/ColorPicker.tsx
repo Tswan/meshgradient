@@ -555,15 +555,17 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ color: initialColor, onChange
                       />
                     </>
                   }
-                  <input
-                    className="framer-right-split-input framer-input percent"
-                    type="number"
-                    name="alpha"
-                    value={inputValues.alpha}
-                    onChange={handleInputChange}
-                    title="Alpha"
-                    placeholder="Alpha"
-                  />
+                  <div className="percent-input-wrapper framer-right-split-input">
+                    <input
+                      className="framer-input"
+                      type="number"
+                      name="alpha"
+                      value={inputValues.alpha}
+                      onChange={handleInputChange}
+                      title="Alpha"
+                      placeholder="Alpha"
+                    />
+                  </div>
                 </div>
 
                 {/* Format Dropdown */}

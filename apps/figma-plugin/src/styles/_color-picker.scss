@@ -39,8 +39,10 @@
 }
 
 .color-format-select {
-    min-width: 62px;
-    max-width: 62px;
+    min-width: 52px;
+    max-width: 52px;
     flex: 1;
-    border-radius: 8px;
+    border-radius: 2px;
+    padding: 0 4px;
+    cursor: pointer;
 }

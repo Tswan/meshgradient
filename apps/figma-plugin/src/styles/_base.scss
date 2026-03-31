@@ -5,16 +5,16 @@ select {
     overflow: hidden;
     text-overflow: ellipsis;
     flex-shrink: 0;
-    height: 30px;
+    height: 28px;
     width: 134px;
-    color: var(--framer-color-text);
-    font-size: 12px;
-    font-family: var(--framer-font-family);
-    caret-color: var(--framer-color-text);
-    background: var(--framer-color-bg-tertiary);
-    border-radius: 8px;
-    font-weight: 500;
-    padding: 0 10px;
+    color: var(--figma-color-text);
+    font-size: 11px;
+    font-family: var(--figma-font-family, Inter, sans-serif);
+    caret-color: var(--figma-color-text);
+    background: var(--figma-color-bg-secondary);
+    border-radius: 2px;
+    font-weight: 400;
+    padding: 0 8px;
     outline: none;
     border: none;
 }
@@ -26,14 +26,14 @@ input[type='number'],
 input[type='password'],
 input[type='color'] {
     white-space: nowrap;
-    padding: 0 10px;
-    font-size: 12px;
-    color: var(--framer-color-text);
+    padding: 0 8px;
+    font-size: 11px;
+    color: var(--figma-color-text);
 }
 
 input:focus,
 select:focus {
-    box-shadow: inset 0 0 0 1px var(--framer-color-tint);
+    box-shadow: inset 0 0 0 1.5px #18a0fb;
 }
 
 input[type='number']::-webkit-outer-spin-button,
@@ -48,16 +48,38 @@ input[type='number'] {
 
 input.framer-input {
     width: 100%;
-    padding: 0 6px 1px;
+    padding: 0 6px;
     white-space: nowrap;
     text-overflow: clip;
 }
 
-input.percent {
+.percent-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
     width: 44px;
+    background: var(--figma-color-bg-secondary);
+    border-radius: 0 2px 2px 0;
 
     &::after {
         content: '%';
+        position: absolute;
+        right: 6px;
+        font-size: 11px;
+        color: var(--figma-color-text-secondary);
+        pointer-events: none;
+    }
+
+    input {
+        width: 100%;
+        padding-right: 16px;
+        background: transparent;
+        border-radius: 0;
+    }
+
+    input:focus {
+        box-shadow: inset 0 0 0 1.5px #18a0fb;
+        border-radius: 0 2px 2px 0;
     }
 }
 
@@ -68,18 +90,18 @@ input.framer-center-split-input {
 
 .framer-split-input-container {
     display: flex;
-    border-radius: 8px;
+    border-radius: 2px;
     gap: 1px;
-    letter-spacing: -0.5px;
-    font-size: 12px;
+    letter-spacing: 0;
+    font-size: 11px;
 }
 
 .framer-left-split-input {
-    border-radius: 8px 0 0 8px;
+    border-radius: 2px 0 0 2px;
 }
 
 .framer-right-split-input {
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 2px 2px 0;
 }
 
 .framer-color-space-input {
